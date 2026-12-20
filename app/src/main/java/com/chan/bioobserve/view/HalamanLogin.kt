@@ -1,4 +1,4 @@
-package com.chan.bioobserve.ui.screens
+package com.chan.bioobserve.view
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -19,7 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.chan.bioobserve.ui.components.FormField
+import com.chan.bioobserve.view.komponen.FormField
 import com.chan.bioobserve.viewmodel.LoginViewModel
 
 @Composable
