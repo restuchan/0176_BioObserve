@@ -1,6 +1,6 @@
-package com.chan.bioobserve.navigation
+package com.chan.bioobserve.view.route
 
-object Routes {
+object Destinasi {
     const val SPLASH = "splash"
     const val LOGIN = "login"
     const val REGISTER = "register"
