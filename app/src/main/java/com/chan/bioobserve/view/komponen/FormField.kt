@@ -1,4 +1,4 @@
-package com.chan.bioobserve.ui.components
+package com.chan.bioobserve.view.komponen
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
