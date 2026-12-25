@@ -1,52 +1,255 @@
 package com.chan.bioobserve.view.controlNavigasi
 
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.chan.bioobserve.view.HomeScreen
-import com.chan.bioobserve.view.LoginScreen
-import com.chan.bioobserve.view.RegisterScreen
-import com.chan.bioobserve.view.SplashScreen
+import androidx.navigation.navArgument
+import com.chan.bioobserve.repositori.AplikasiBioObserve
+import com.chan.bioobserve.view.*
 import com.chan.bioobserve.view.route.Destinasi
 
+private data class MenuBawah(val rute: String, val label: String, val ikon: ImageVector)
+
+private val menuObserver = listOf(
+    MenuBawah(Destinasi.BERANDA, "Beranda", Icons.Default.Home),
+    MenuBawah(Destinasi.KATALOG, "Katalog", Icons.Default.Search),
+    MenuBawah(Destinasi.DAFTAR_OBSERVASI, "Observasi", Icons.Default.Edit),
+    MenuBawah(Destinasi.PETA, "Peta", Icons.Default.Place),
+    MenuBawah(Destinasi.PROFIL, "Profil", Icons.Default.Person)
+)
+
+private val menuAdmin = listOf(
+    MenuBawah(Destinasi.DASHBOARD, "Dashboard", Icons.Default.Home),
+    MenuBawah(Destinasi.KATALOG, "Katalog", Icons.Default.Search),
+    MenuBawah(Destinasi.ANTRIAN_VALIDASI, "Validasi", Icons.Default.Check),
+    MenuBawah(Destinasi.LAPORAN, "Laporan", Icons.Default.Info),
+    MenuBawah(Destinasi.PROFIL, "Profil", Icons.Default.Person)
+)
+
+private fun berandaUntuk(peran: String?) = if (peran == "admin") Destinasi.DASHBOARD else Destinasi.BERANDA
+
+private val argumenId = listOf(navArgument(Destinasi.ARG_ID) { type = NavType.IntType })
+
+/** Peta navigasi aplikasi: seluruh rute, bilah navigasi bawah berbasis peran, dan penanganan sesi berakhir. */
 @Composable
-fun AppNavHost(navController: NavHostController = rememberNavController()) {
-    NavHost(navController = navController, startDestination = Destinasi.SPLASH) {
-        composable(Destinasi.SPLASH) {
-            SplashScreen(
-                onFinished = {
-                    navController.navigate(Destinasi.LOGIN) {
-                        popUpTo(Destinasi.SPLASH) { inclusive = true }
+fun PetaNavigasi(navController: NavHostController = rememberNavController()) {
+    val konteks = LocalContext.current
+    val penyimpan = (konteks.applicationContext as AplikasiBioObserve).container.penyimpan
+    val peran by penyimpan.peran.collectAsState()
+    val entri by navController.currentBackStackEntryAsState()
+    val rute = entri?.destination?.route
+    val adalahAdmin = peran == "admin"
+    val menu = if (adalahAdmin) menuAdmin else menuObserver
+
+    // Bila refresh token gagal, pengguna dikembalikan ke layar Login
+    LaunchedEffect(Unit) {
+        penyimpan.sesiBerakhir.collect {
+            navController.navigate(Destinasi.LOGIN) { popUpTo(navController.graph.id) { inclusive = true } }
+        }
+    }
+
+    fun keTab(tujuan: String) {
+        navController.navigate(tujuan) {
+            popUpTo(berandaUntuk(peran)) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+
+    Scaffold(
+        bottomBar = {
+            if (peran != null && menu.any { it.rute == rute }) {
+                NavigationBar {
+                    menu.forEach { m ->
+                        NavigationBarItem(
+                            selected = rute == m.rute,
+                            onClick = { keTab(m.rute) },
+                            icon = { Icon(m.ikon, contentDescription = m.label) },
+                            label = { Text(m.label) }
+                        )
                     }
                 }
-            )
-        }
-        composable(Destinasi.LOGIN) {
-            LoginScreen(
-                onLoginSuccess = {
-                    navController.navigate(Destinasi.HOME) {
-                        popUpTo(Destinasi.LOGIN) { inclusive = true }
+            }
+        },
+        contentWindowInsets = WindowInsets(0, 0, 0, 0)
+    ) { padding ->
+        NavHost(navController = navController, startDestination = Destinasi.SPLASH, modifier = Modifier.padding(padding)) {
+
+            composable(Destinasi.SPLASH) {
+                HalamanSplash(
+                    onSudahLogin = { p -> navController.navigate(berandaUntuk(p)) { popUpTo(Destinasi.SPLASH) { inclusive = true } } },
+                    onBelumLogin = { navController.navigate(Destinasi.LOGIN) { popUpTo(Destinasi.SPLASH) { inclusive = true } } }
+                )
+            }
+            composable(Destinasi.LOGIN) {
+                HalamanLogin(
+                    onLoginSukses = { p -> navController.navigate(berandaUntuk(p)) { popUpTo(Destinasi.LOGIN) { inclusive = true } } },
+                    onKeRegister = { navController.navigate(Destinasi.REGISTER) }
+                )
+            }
+            composable(Destinasi.REGISTER) {
+                HalamanRegister(
+                    onBerhasil = { navController.popBackStack() },
+                    onKembali = { navController.popBackStack() }
+                )
+            }
+
+            composable(Destinasi.BERANDA) {
+                HalamanBeranda(
+                    onTambahObservasi = { navController.navigate(Destinasi.formObservasi()) },
+                    onDaftarLokasi = { navController.navigate(Destinasi.DAFTAR_LOKASI) },
+                    onGaleri = { navController.navigate(Destinasi.GALERI) },
+                    onLaporan = { navController.navigate(Destinasi.LAPORAN) }
+                )
+            }
+            composable(Destinasi.DASHBOARD) {
+                HalamanDashboardAdmin(
+                    onAntrianValidasi = { keTab(Destinasi.ANTRIAN_VALIDASI) },
+                    onSemuaObservasi = { navController.navigate(Destinasi.DAFTAR_OBSERVASI) },
+                    onKategori = { navController.navigate(Destinasi.KATEGORI) },
+                    onLokasi = { navController.navigate(Destinasi.DAFTAR_LOKASI) },
+                    onPengguna = { navController.navigate(Destinasi.PENGGUNA) },
+                    onGaleri = { navController.navigate(Destinasi.GALERI) },
+                    onPeta = { navController.navigate(Destinasi.PETA) }
+                )
+            }
+
+            // ---------- Spesies dan kategori
+            composable(Destinasi.KATALOG) {
+                HalamanKatalog(
+                    adalahAdmin = adalahAdmin,
+                    onDetail = { navController.navigate(Destinasi.detailSpesies(it)) },
+                    onTambah = { navController.navigate(Destinasi.formSpesies()) }
+                )
+            }
+            composable(Destinasi.DETAIL_SPESIES, arguments = argumenId) { e ->
+                val id = e.arguments?.getInt(Destinasi.ARG_ID) ?: 0
+                HalamanDetailSpesies(
+                    id = id,
+                    onKembali = { navController.popBackStack() },
+                    onUbah = { navController.navigate(Destinasi.formSpesies(id)) },
+                    onSelesaiHapus = { navController.popBackStack() }
+                )
+            }
+            composable(Destinasi.FORM_SPESIES, arguments = argumenId) { e ->
+                val id = e.arguments?.getInt(Destinasi.ARG_ID) ?: 0
+                HalamanFormSpesies(
+                    id = id,
+                    onKembali = { navController.popBackStack() },
+                    onSelesai = { navController.popBackStack() }
+                )
+            }
+            composable(Destinasi.KATEGORI) { HalamanKategori(onKembali = { navController.popBackStack() }) }
+
+            // ---------- Observasi dan foto
+            composable(Destinasi.DAFTAR_OBSERVASI) {
+                HalamanDaftarObservasi(
+                    antrian = false,
+                    adalahAdmin = adalahAdmin,
+                    onDetail = { navController.navigate(Destinasi.detailObservasi(it)) },
+                    onTambah = { navController.navigate(Destinasi.formObservasi()) },
+                    onKembali = if (adalahAdmin) ({ navController.popBackStack() }) else null
+                )
+            }
+            composable(Destinasi.ANTRIAN_VALIDASI) {
+                HalamanDaftarObservasi(
+                    antrian = true,
+                    adalahAdmin = adalahAdmin,
+                    onDetail = { navController.navigate(Destinasi.detailObservasi(it)) },
+                    onTambah = {},
+                    onKembali = null
+                )
+            }
+            composable(Destinasi.DETAIL_OBSERVASI, arguments = argumenId) { e ->
+                val id = e.arguments?.getInt(Destinasi.ARG_ID) ?: 0
+                HalamanDetailObservasi(
+                    id = id,
+                    onKembali = { navController.popBackStack() },
+                    onUbah = { navController.navigate(Destinasi.formObservasi(id)) },
+                    onSelesaiHapus = { navController.popBackStack() }
+                )
+            }
+            composable(Destinasi.FORM_OBSERVASI, arguments = argumenId) { e ->
+                val id = e.arguments?.getInt(Destinasi.ARG_ID) ?: 0
+                HalamanFormObservasi(
+                    id = id,
+                    onKembali = { navController.popBackStack() },
+                    onTambahLokasi = { navController.navigate(Destinasi.formLokasi()) },
+                    onSelesai = { idObservasi ->
+                        // Setelah menyimpan, buka detail agar foto dapat ditambahkan
+                        navController.navigate(Destinasi.detailObservasi(idObservasi)) {
+                            popUpTo(Destinasi.FORM_OBSERVASI) { inclusive = true }
+                        }
                     }
-                },
-                onGoToRegister = { navController.navigate(Destinasi.REGISTER) }
-            )
-        }
-        composable(Destinasi.REGISTER) {
-            RegisterScreen(
-                onRegistered = { navController.popBackStack() },
-                onBack = { navController.popBackStack() }
-            )
-        }
-        composable(Destinasi.HOME) {
-            HomeScreen(
-                onLogout = {
-                    navController.navigate(Destinasi.LOGIN) {
-                        popUpTo(Destinasi.HOME) { inclusive = true }
+                )
+            }
+            composable(Destinasi.GALERI) {
+                HalamanGaleri(
+                    onKembali = { navController.popBackStack() },
+                    onBukaObservasi = { navController.navigate(Destinasi.detailObservasi(it)) }
+                )
+            }
+
+            // ---------- Lokasi
+            composable(Destinasi.DAFTAR_LOKASI) {
+                HalamanDaftarLokasi(
+                    onKembali = { navController.popBackStack() },
+                    onTambah = { navController.navigate(Destinasi.formLokasi()) },
+                    onUbah = { navController.navigate(Destinasi.formLokasi(it)) }
+                )
+            }
+            composable(Destinasi.FORM_LOKASI, arguments = argumenId) { e ->
+                val id = e.arguments?.getInt(Destinasi.ARG_ID) ?: 0
+                HalamanFormLokasi(
+                    id = id,
+                    onKembali = { navController.popBackStack() },
+                    onSelesai = { navController.popBackStack() }
+                )
+            }
+
+            // ---------- Peta, laporan, pengguna, profil
+            composable(Destinasi.PETA) {
+                HalamanPeta(
+                    onDetailObservasi = { navController.navigate(Destinasi.detailObservasi(it)) },
+                    onKembali = if (adalahAdmin) ({ navController.popBackStack() }) else null
+                )
+            }
+            composable(Destinasi.LAPORAN) {
+                HalamanLaporan(onKembali = if (adalahAdmin) null else ({ navController.popBackStack() }))
+            }
+            composable(Destinasi.PENGGUNA) { HalamanPengguna(onKembali = { navController.popBackStack() }) }
+            composable(Destinasi.PROFIL) {
+                HalamanProfil(
+                    onLogout = {
+                        navController.navigate(Destinasi.LOGIN) { popUpTo(navController.graph.id) { inclusive = true } }
                     }
-                }
-            )
+                )
+            }
         }
     }
 }
