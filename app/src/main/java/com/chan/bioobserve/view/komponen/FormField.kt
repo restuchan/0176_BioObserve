@@ -15,6 +15,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 
+/** Kolom isian dengan pesan error di bawahnya; mendukung mode password dan teks panjang. */
 @Composable
 fun FormField(
     value: String,
@@ -23,21 +24,24 @@ fun FormField(
     error: String?,
     modifier: Modifier = Modifier.fillMaxWidth(),
     keyboardType: KeyboardType = KeyboardType.Text,
-    isPassword: Boolean = false
+    isPassword: Boolean = false,
+    singleLine: Boolean = true,
+    minLines: Int = 1
 ) {
-    var visible by remember { mutableStateOf(false) }
+    var terlihat by remember { mutableStateOf(false) }
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         label = { Text(label) },
         isError = error != null,
         supportingText = { if (error != null) Text(error) },
-        singleLine = true,
+        singleLine = singleLine,
+        minLines = minLines,
         modifier = modifier,
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
-        visualTransformation = if (isPassword && !visible) PasswordVisualTransformation() else VisualTransformation.None,
+        visualTransformation = if (isPassword && !terlihat) PasswordVisualTransformation() else VisualTransformation.None,
         trailingIcon = if (isPassword) {
-            { TextButton(onClick = { visible = !visible }) { Text(if (visible) "Sembunyikan" else "Lihat") } }
+            { TextButton(onClick = { terlihat = !terlihat }) { Text(if (terlihat) "Sembunyikan" else "Lihat") } }
         } else null
     )
 }
