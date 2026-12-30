@@ -1,5 +1,7 @@
 package com.chan.bioobserve.view
 
+import com.chan.bioobserve.ui.theme.HijauGelapBaru
+import com.chan.bioobserve.ui.theme.Lime
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -45,13 +47,15 @@ fun HalamanBeranda(
 
     Scaffold(topBar = { BilahAtas("BioObserve") }, snackbarHost = { SnackbarHost(snackbar) }) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
+            Text("Halo, ${state.nama}", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onBackground, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
             HeaderGradien {
-                Text("Halo, ${state.nama}", style = MaterialTheme.typography.headlineSmall, color = Color.White, fontWeight = FontWeight.Bold)
-                Text("Sudah mengamati apa hari ini?", style = MaterialTheme.typography.bodyMedium, color = Color.White)
+                Text("Spesies yang kamu amati", style = MaterialTheme.typography.bodySmall, color = Color.White)
+                Text((state.ringkasan?.totalSpesies ?: 0).toString(), style = MaterialTheme.typography.displayMedium, color = Lime, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(12.dp))
                 Button(
                     onClick = onTambahObservasi,
-                    colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = MaterialTheme.colorScheme.primary)
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(containerColor = Lime, contentColor = HijauGelapBaru)
                 ) {
                     Icon(Icons.Default.Add, contentDescription = null)
                     Spacer(Modifier.width(6.dp))
@@ -63,13 +67,9 @@ fun HalamanBeranda(
                 if (state.memuat && state.ringkasan == null) Memuat()
                 state.ringkasan?.let { r ->
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                        KartuAngka("Spesies teramati", r.totalSpesies.toString(), Modifier.weight(1f), Icons.Default.Star)
-                        KartuAngka("Observasi", r.totalObservasi.toString(), Modifier.weight(1f), Icons.Default.Check)
-                    }
-                    Spacer(Modifier.height(10.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                        KartuAngka("Total individu", r.totalIndividu.toString(), Modifier.weight(1f), Icons.Default.Info)
-                        KartuAngka("Lokasi", r.totalLokasi.toString(), Modifier.weight(1f), Icons.Default.Place)
+                        KartuAngka("Individu", r.totalIndividu.toString(), Modifier.weight(1f))
+                        KartuAngka("Observasi", r.totalObservasi.toString(), Modifier.weight(1f))
+                        KartuAngka("Lokasi", r.totalLokasi.toString(), Modifier.weight(1f))
                     }
                     r.perStatus?.let { s ->
                         Spacer(Modifier.height(10.dp))

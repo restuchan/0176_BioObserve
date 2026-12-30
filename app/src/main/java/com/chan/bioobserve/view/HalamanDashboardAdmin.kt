@@ -1,5 +1,7 @@
 package com.chan.bioobserve.view
 
+import com.chan.bioobserve.ui.theme.HijauGelapBaru
+import com.chan.bioobserve.ui.theme.Lime
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -48,14 +50,16 @@ fun HalamanDashboardAdmin(
 
     Scaffold(topBar = { BilahAtas("Dashboard Admin") }, snackbarHost = { SnackbarHost(snackbar) }) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
+            Text("Halo, ${state.nama}", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onBackground, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
             HeaderGradien {
-                Text("Halo, ${state.nama}", style = MaterialTheme.typography.headlineSmall, color = Color.White, fontWeight = FontWeight.Bold)
-                Text("Kelola data dan validasi observasi", style = MaterialTheme.typography.bodyMedium, color = Color.White)
+                Text("Menunggu validasi", style = MaterialTheme.typography.bodySmall, color = Color.White)
+                Text(state.menunggu.toString(), style = MaterialTheme.typography.displayMedium, color = Lime, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(12.dp))
                 Button(
                     onClick = onAntrianValidasi,
-                    colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = MaterialTheme.colorScheme.primary)
-                ) { Text("${state.menunggu} observasi menunggu validasi") }
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(containerColor = Lime, contentColor = HijauGelapBaru)
+                ) { Text("Tinjau antrian") }
             }
             Column(modifier = Modifier.padding(16.dp)) {
                 JudulBagian("Data tervalidasi", Modifier.padding(top = 0.dp))
