@@ -45,38 +45,39 @@ fun HalamanFormSpesies(
     ) { padding ->
         Column(
             modifier = Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            PilihanDropdown(
-                label = "Kategori",
-                pilihan = state.kategori.map { it.id.toString() to it.namaKategori },
-                nilaiTerpilih = kategoriId?.toString(),
-                onPilih = { kategoriId = it.toIntOrNull() },
-                error = state.galat["category_id"]
-            )
-            FormField(namaLokal, { namaLokal = it }, "Nama lokal", state.galat["nama_lokal"])
-            FormField(namaIlmiah, { namaIlmiah = it }, "Nama ilmiah", state.galat["nama_ilmiah"])
-            FormField(famili, { famili = it }, "Famili", state.galat["famili"])
-            PilihanDropdown(
-                label = "Status konservasi",
-                pilihan = DAFTAR_STATUS_KONSERVASI,
-                nilaiTerpilih = status,
-                onPilih = { status = it }
-            )
-            FormField(deskripsi, { deskripsi = it }, "Deskripsi", null, singleLine = false, minLines = 3)
-
-            val berkas = foto
-            if (berkas != null) FotoBerkas(berkas, Modifier.fillMaxWidth().height(180.dp))
-            else FotoUrl(d?.fotoReferensi, Modifier.fillMaxWidth().height(180.dp))
-            OutlinedButton(onClick = { dialogFoto = true }, modifier = Modifier.fillMaxWidth()) { Text("Pilih foto referensi") }
-
-            Spacer(Modifier.height(8.dp))
+            KartuBagian(judul = "Informasi spesies") {
+                PilihanDropdown(
+                    label = "Kategori",
+                    pilihan = state.kategori.map { it.id.toString() to it.namaKategori },
+                    nilaiTerpilih = kategoriId?.toString(),
+                    onPilih = { kategoriId = it.toIntOrNull() },
+                    error = state.galat["category_id"]
+                )
+                FormField(namaLokal, { namaLokal = it }, "Nama lokal", state.galat["nama_lokal"])
+                FormField(namaIlmiah, { namaIlmiah = it }, "Nama ilmiah", state.galat["nama_ilmiah"])
+                FormField(famili, { famili = it }, "Famili", state.galat["famili"])
+                PilihanDropdown(
+                    label = "Status konservasi",
+                    pilihan = DAFTAR_STATUS_KONSERVASI,
+                    nilaiTerpilih = status,
+                    onPilih = { status = it }
+                )
+                FormField(deskripsi, { deskripsi = it }, "Deskripsi", null, singleLine = false, minLines = 3)
+            }
+            KartuBagian(judul = "Foto referensi") {
+                val berkas = foto
+                if (berkas != null) FotoBerkas(berkas, Modifier.fillMaxWidth().height(180.dp))
+                else FotoUrl(d?.fotoReferensi, Modifier.fillMaxWidth().height(180.dp))
+                OutlinedButton(onClick = { dialogFoto = true }, modifier = Modifier.fillMaxWidth()) { Text("Pilih foto referensi") }
+            }
             Button(
                 onClick = {
                     viewModel.simpan(id, kategoriId, namaLokal, namaIlmiah, famili, status, deskripsi, foto, onSelesai)
                 },
                 enabled = !state.menyimpan,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().height(50.dp)
             ) {
                 if (state.menyimpan) CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp) else Text("Simpan")
             }

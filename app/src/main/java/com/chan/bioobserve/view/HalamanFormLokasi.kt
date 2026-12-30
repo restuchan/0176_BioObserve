@@ -9,6 +9,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -60,34 +61,38 @@ fun HalamanFormLokasi(
     ) { padding ->
         Column(
             modifier = Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            FormField(nama, { nama = it }, "Nama lokasi", state.galat["nama_lokasi"])
-            FormField(habitat, { habitat = it }, "Tipe habitat (opsional)", state.galat["tipe_habitat"])
-            Text("Sentuh peta untuk memilih titik lokasi.", style = MaterialTheme.typography.bodySmall)
-            PetaPilihTitik(
-                latitude = latitude.replace(',', '.').toDoubleOrNull(),
-                longitude = longitude.replace(',', '.').toDoubleOrNull(),
-                onPilih = { la, lo ->
-                    latitude = "%.6f".format(la)
-                    longitude = "%.6f".format(lo)
-                },
-                modifier = Modifier.fillMaxWidth().height(260.dp)
-            )
-            OutlinedButton(
-                onClick = {
-                    if (LokasiPerangkat.punyaIzin(konteks)) isiDariGps() else peminta.launch(Manifest.permission.ACCESS_FINE_LOCATION)
-                },
-                modifier = Modifier.fillMaxWidth()
-            ) { Text("Gunakan lokasi saya (GPS)") }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FormField(latitude, { latitude = it }, "Latitude", state.galat["latitude"], Modifier.weight(1f), KeyboardType.Decimal)
-                FormField(longitude, { longitude = it }, "Longitude", state.galat["longitude"], Modifier.weight(1f), KeyboardType.Decimal)
+            KartuBagian(judul = "Data lokasi") {
+                FormField(nama, { nama = it }, "Nama lokasi", state.galat["nama_lokasi"])
+                FormField(habitat, { habitat = it }, "Tipe habitat (opsional)", state.galat["tipe_habitat"])
+            }
+            KartuBagian(judul = "Titik koordinat") {
+                Text("Sentuh peta untuk memilih titik lokasi.", style = MaterialTheme.typography.bodySmall)
+                PetaPilihTitik(
+                    latitude = latitude.replace(',', '.').toDoubleOrNull(),
+                    longitude = longitude.replace(',', '.').toDoubleOrNull(),
+                    onPilih = { la, lo ->
+                        latitude = "%.6f".format(la)
+                        longitude = "%.6f".format(lo)
+                    },
+                    modifier = Modifier.fillMaxWidth().height(260.dp).clip(MaterialTheme.shapes.medium)
+                )
+                OutlinedButton(
+                    onClick = {
+                        if (LokasiPerangkat.punyaIzin(konteks)) isiDariGps() else peminta.launch(Manifest.permission.ACCESS_FINE_LOCATION)
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("Gunakan lokasi saya (GPS)") }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FormField(latitude, { latitude = it }, "Latitude", state.galat["latitude"], Modifier.weight(1f), KeyboardType.Decimal)
+                    FormField(longitude, { longitude = it }, "Longitude", state.galat["longitude"], Modifier.weight(1f), KeyboardType.Decimal)
+                }
             }
             Button(
                 onClick = { viewModel.simpan(id, nama, latitude, longitude, habitat, onSelesai) },
                 enabled = !state.menyimpan,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().height(50.dp)
             ) {
                 if (state.menyimpan) CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp) else Text("Simpan")
             }
