@@ -3,20 +3,33 @@ package com.chan.bioobserve.view
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.chan.bioobserve.view.komponen.BilahAtas
-import com.chan.bioobserve.view.komponen.SaatLanjut
 import com.chan.bioobserve.view.komponen.EfekPesan
+import com.chan.bioobserve.view.komponen.HeaderGradien
+import com.chan.bioobserve.view.komponen.JudulBagian
 import com.chan.bioobserve.view.komponen.KartuAngka
 import com.chan.bioobserve.view.komponen.Memuat
+import com.chan.bioobserve.view.komponen.SaatLanjut
+import com.chan.bioobserve.view.komponen.UbinAksi
 import com.chan.bioobserve.viewmodel.BerandaViewModel
 import com.chan.bioobserve.viewmodel.PenyediaViewModel
 
-/** Dashboard Admin: jumlah observasi menunggu validasi dan pintasan kelola data. */
+/** Dashboard Admin: jumlah observasi menunggu validasi, ringkasan data valid, dan pintasan kelola data. */
 @Composable
 fun HalamanDashboardAdmin(
     onAntrianValidasi: () -> Unit,
@@ -34,27 +47,41 @@ fun HalamanDashboardAdmin(
     EfekPesan(state.pesan, snackbar) { viewModel.bersihkanPesan() }
 
     Scaffold(topBar = { BilahAtas("Dashboard Admin") }, snackbarHost = { SnackbarHost(snackbar) }) { padding ->
-        Column(modifier = Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp)) {
-            Text("Halo, ${state.nama}", style = MaterialTheme.typography.headlineSmall)
-            Spacer(Modifier.height(12.dp))
-            if (state.memuat && state.ringkasan == null) Memuat()
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                KartuAngka("Observasi menunggu validasi", state.menunggu.toString(), Modifier.weight(1f))
-                KartuAngka("Observasi valid", (state.ringkasan?.totalObservasi ?: 0).toString(), Modifier.weight(1f))
+        Column(modifier = Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState())) {
+            HeaderGradien {
+                Text("Halo, ${state.nama}", style = MaterialTheme.typography.headlineSmall, color = Color.White, fontWeight = FontWeight.Bold)
+                Text("Kelola data dan validasi observasi", style = MaterialTheme.typography.bodyMedium, color = Color.White)
+                Spacer(Modifier.height(12.dp))
+                Button(
+                    onClick = onAntrianValidasi,
+                    colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = MaterialTheme.colorScheme.primary)
+                ) { Text("${state.menunggu} observasi menunggu validasi") }
             }
-            Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                KartuAngka("Spesies teramati", (state.ringkasan?.totalSpesies ?: 0).toString(), Modifier.weight(1f))
-                KartuAngka("Lokasi", (state.ringkasan?.totalLokasi ?: 0).toString(), Modifier.weight(1f))
+            Column(modifier = Modifier.padding(16.dp)) {
+                JudulBagian("Data tervalidasi", Modifier.padding(top = 0.dp))
+                if (state.memuat && state.ringkasan == null) Memuat()
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                    KartuAngka("Observasi valid", (state.ringkasan?.totalObservasi ?: 0).toString(), Modifier.weight(1f), Icons.Default.Check)
+                    KartuAngka("Spesies teramati", (state.ringkasan?.totalSpesies ?: 0).toString(), Modifier.weight(1f), Icons.Default.Star)
+                }
+                Spacer(Modifier.height(10.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                    KartuAngka("Total individu", (state.ringkasan?.totalIndividu ?: 0).toString(), Modifier.weight(1f), Icons.Default.Info)
+                    KartuAngka("Lokasi", (state.ringkasan?.totalLokasi ?: 0).toString(), Modifier.weight(1f), Icons.Default.Place)
+                }
+                JudulBagian("Kelola")
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                    UbinAksi("Semua Observasi", Icons.Default.Edit, onSemuaObservasi, Modifier.weight(1f))
+                    UbinAksi("Kategori", Icons.Default.Menu, onKategori, Modifier.weight(1f))
+                    UbinAksi("Lokasi", Icons.Default.Place, onLokasi, Modifier.weight(1f))
+                }
+                Spacer(Modifier.height(10.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                    UbinAksi("Pengguna", Icons.Default.Person, onPengguna, Modifier.weight(1f))
+                    UbinAksi("Galeri Foto", Icons.Default.Star, onGaleri, Modifier.weight(1f))
+                    UbinAksi("Peta Sebaran", Icons.Default.Place, onPeta, Modifier.weight(1f))
+                }
             }
-            Spacer(Modifier.height(20.dp))
-            Button(onClick = onAntrianValidasi, modifier = Modifier.fillMaxWidth()) { Text("Antrian Validasi") }
-            OutlinedButton(onClick = onSemuaObservasi, modifier = Modifier.fillMaxWidth()) { Text("Semua Observasi") }
-            OutlinedButton(onClick = onKategori, modifier = Modifier.fillMaxWidth()) { Text("Kelola Kategori") }
-            OutlinedButton(onClick = onLokasi, modifier = Modifier.fillMaxWidth()) { Text("Kelola Lokasi") }
-            OutlinedButton(onClick = onPengguna, modifier = Modifier.fillMaxWidth()) { Text("Kelola Pengguna") }
-            OutlinedButton(onClick = onGaleri, modifier = Modifier.fillMaxWidth()) { Text("Galeri Foto") }
-            OutlinedButton(onClick = onPeta, modifier = Modifier.fillMaxWidth()) { Text("Peta Sebaran") }
         }
     }
 }
