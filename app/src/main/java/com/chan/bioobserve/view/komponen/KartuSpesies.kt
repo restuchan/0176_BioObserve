@@ -1,5 +1,6 @@
 package com.chan.bioobserve.view.komponen
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -24,9 +25,10 @@ import com.chan.bioobserve.modeldata.Spesies
 @Composable
 fun KartuSpesies(spesies: Spesies, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Card(
+        shape = RoundedCornerShape(16.dp),
         modifier = modifier.fillMaxWidth().clickable(onClick = onClick),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Row(modifier = Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
             FotoUrl(spesies.fotoReferensi, modifier = Modifier.size(84.dp))

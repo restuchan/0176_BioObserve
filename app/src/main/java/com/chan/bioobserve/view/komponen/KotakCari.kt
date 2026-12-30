@@ -1,5 +1,8 @@
 package com.chan.bioobserve.view.komponen
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -30,6 +33,11 @@ fun KotakCari(
         onValueChange = onNilaiChange,
         placeholder = { Text(placeholder) },
         singleLine = true,
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedContainerColor = MaterialTheme.colorScheme.surface,
+            unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+            unfocusedBorderColor = Color.Transparent
+        ),
         shape = RoundedCornerShape(28.dp),
         modifier = modifier.fillMaxWidth(),
         leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },

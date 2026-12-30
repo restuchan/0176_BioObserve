@@ -1,5 +1,6 @@
 package com.chan.bioobserve.view.komponen
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -38,10 +39,11 @@ fun KartuAngka(
     nilai: String,
     modifier: Modifier = Modifier,
     ikon: ImageVector? = null,
-    warna: Color = MaterialTheme.colorScheme.primaryContainer
+    warna: Color = MaterialTheme.colorScheme.surface
 ) {
     Card(
         modifier = modifier,
+        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = warna),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {

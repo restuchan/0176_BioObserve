@@ -1,5 +1,6 @@
 package com.chan.bioobserve.view.komponen
 
+import com.chan.bioobserve.ui.theme.LokalDesainBaru
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -21,6 +22,9 @@ fun BilahAtas(
     onKembali: (() -> Unit)? = null,
     aksi: @Composable RowScope.() -> Unit = {}
 ) {
+    val baru = LokalDesainBaru.current
+    val latar = if (baru) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.primary
+    val isi = if (baru) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.onPrimary
     TopAppBar(
         title = { Text(judul, fontWeight = FontWeight.Bold) },
         navigationIcon = {
@@ -30,10 +34,10 @@ fun BilahAtas(
         },
         actions = aksi,
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.primary,
-            titleContentColor = MaterialTheme.colorScheme.onPrimary,
-            navigationIconContentColor = MaterialTheme.colorScheme.onPrimary,
-            actionIconContentColor = MaterialTheme.colorScheme.onPrimary
+            containerColor = latar,
+            titleContentColor = isi,
+            navigationIconContentColor = isi,
+            actionIconContentColor = isi
         )
     )
 }

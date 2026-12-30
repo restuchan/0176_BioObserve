@@ -1,5 +1,6 @@
 package com.chan.bioobserve.view.komponen
 
+import com.chan.bioobserve.ui.theme.LokalDesainBaru
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -53,8 +54,9 @@ fun HeaderGradien(modifier: Modifier = Modifier, content: @Composable ColumnScop
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(GradienHijau, RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))
-            .padding(horizontal = 20.dp, vertical = 24.dp),
+            .padding(horizontal = 16.dp)
+            .background(Color(0xFF143524), RoundedCornerShape(22.dp))
+            .padding(20.dp),
         content = content
     )
 }
@@ -67,9 +69,10 @@ fun KartuBagian(
     content: @Composable ColumnScope.() -> Unit
 ) {
     Card(
+        shape = if (LokalDesainBaru.current) RoundedCornerShape(16.dp) else CardDefaults.shape,
         modifier = modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = if (LokalDesainBaru.current) 0.dp else 2.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (judul != null) {

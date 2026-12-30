@@ -1,5 +1,6 @@
 package com.chan.bioobserve.view.komponen
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -35,12 +36,12 @@ fun KartuObservasi(
     modifier: Modifier = Modifier
 ) {
     Card(
+        shape = RoundedCornerShape(16.dp),
         modifier = modifier.fillMaxWidth().clickable(onClick = onClick),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Row(modifier = Modifier.height(IntrinsicSize.Min)) {
-            Box(modifier = Modifier.width(6.dp).fillMaxHeight().background(WarnaStatus.untuk(observasi.statusValidasi)))
             Row(modifier = Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                 FotoUrl(observasi.fotoUtama, modifier = Modifier.size(76.dp))
                 Spacer(Modifier.width(12.dp))
@@ -60,8 +61,12 @@ fun KartuObservasi(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    LencanaStatus(observasi.statusValidasi, Modifier.padding(top = 4.dp))
                 }
+                Text(
+                    observasi.statusValidasi.replaceFirstChar { it.uppercase() },
+                    color = WarnaStatus.untuk(observasi.statusValidasi),
+                    style = MaterialTheme.typography.labelMedium
+                )
             }
         }
     }
