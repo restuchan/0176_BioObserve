@@ -1,5 +1,6 @@
 package com.chan.bioobserve.view
 
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -38,18 +39,11 @@ fun HalamanDetailSpesies(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 FotoUrl(s.fotoReferensi, modifier = Modifier.fillMaxWidth().height(240.dp))
-                KartuBagian {
-                    Text(s.namaLokal, style = MaterialTheme.typography.headlineSmall)
-                    Text(
-                        s.namaIlmiah,
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontStyle = FontStyle.Italic,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp)) {
-                        LabelKecil(s.namaKategori, MaterialTheme.colorScheme.secondaryContainer, warnaTeks = MaterialTheme.colorScheme.onSecondaryContainer)
-                        LencanaKonservasi(s.statusKonservasi)
-                    }
+                Text(s.namaLokal, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                Text(s.namaIlmiah, style = MaterialTheme.typography.bodyMedium, fontStyle = FontStyle.Italic, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    LencanaKonservasi(s.statusKonservasi)
+                    LabelKecil(s.namaKategori, MaterialTheme.colorScheme.surface, warnaTeks = MaterialTheme.colorScheme.onSurface)
                 }
                 KartuBagian(judul = "Klasifikasi") {
                     BarisInfo("Kategori", s.namaKategori)
@@ -62,8 +56,10 @@ fun HalamanDetailSpesies(
                 }
                 if (state.adalahAdmin) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { konfirmasiHapus = true }, modifier = Modifier.weight(1f)) {
+                            Text("Hapus", color = MaterialTheme.colorScheme.error)
+                        }
                         Button(onClick = onUbah, modifier = Modifier.weight(1f)) { Text("Ubah") }
-                        OutlinedButton(onClick = { konfirmasiHapus = true }, modifier = Modifier.weight(1f)) { Text("Hapus") }
                     }
                 }
             }
