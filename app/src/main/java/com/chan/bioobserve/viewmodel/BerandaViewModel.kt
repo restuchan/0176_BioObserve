@@ -2,6 +2,7 @@ package com.chan.bioobserve.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.chan.bioobserve.modeldata.Observasi
 import com.chan.bioobserve.modeldata.RingkasanLaporan
 import com.chan.bioobserve.repositori.AuthRepositori
 import com.chan.bioobserve.repositori.ObservasiRepositori
@@ -18,6 +19,7 @@ data class BerandaUiState(
     val nama: String = "",
     val peran: String = "",
     val ringkasan: RingkasanLaporan? = null,
+    val temuanTerbaru: List<Observasi> = emptyList(),
     val menunggu: Int = 0,
     val memuat: Boolean = true,
     val pesan: String? = null
@@ -39,6 +41,10 @@ class BerandaViewModel(
             _uiState.update { it.copy(nama = sesi?.pengguna?.nama ?: "", peran = sesi?.pengguna?.role ?: "") }
             laporan.ringkasan()
                 .saatSukses { data, _ -> _uiState.update { it.copy(ringkasan = data) } }
+                .saatGagal { g -> _uiState.update { it.copy(pesan = g.pesan) } }
+            // Urutan bawaan API menampilkan observasi terbaru terlebih dahulu.
+            observasi.daftar(null, null, false, 1, 2)
+                .saatSukses { data, _ -> _uiState.update { it.copy(temuanTerbaru = data) } }
                 .saatGagal { g -> _uiState.update { it.copy(pesan = g.pesan) } }
             if (sesi?.pengguna?.role == "admin") {
                 observasi.daftar(null, "menunggu", true, 1, 1)

@@ -159,7 +159,9 @@ fun PetaNavigasi(navController: NavHostController = rememberNavController()) {
                     onTambahObservasi = { navController.navigate(Destinasi.formObservasi()) },
                     onDaftarLokasi = { navController.navigate(Destinasi.DAFTAR_LOKASI) },
                     onGaleri = { navController.navigate(Destinasi.GALERI) },
-                    onLaporan = { navController.navigate(Destinasi.LAPORAN) }
+                    onLaporan = { navController.navigate(Destinasi.LAPORAN) },
+                    onDaftarObservasi = { navController.navigate(Destinasi.DAFTAR_OBSERVASI) },
+                    onBukaObservasi = { navController.navigate(Destinasi.detailObservasi(it)) }
                 )
             }
             halamanBaru(Destinasi.DASHBOARD) {

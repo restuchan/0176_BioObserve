@@ -24,6 +24,7 @@ import com.chan.bioobserve.view.komponen.EfekPesan
 import com.chan.bioobserve.view.komponen.HeaderGradien
 import com.chan.bioobserve.view.komponen.JudulBagian
 import com.chan.bioobserve.view.komponen.KartuAngka
+import com.chan.bioobserve.view.komponen.KartuObservasi
 import com.chan.bioobserve.view.komponen.LabelKecil
 import com.chan.bioobserve.view.komponen.Memuat
 import com.chan.bioobserve.view.komponen.SaatLanjut
@@ -38,6 +39,8 @@ fun HalamanBeranda(
     onDaftarLokasi: () -> Unit,
     onGaleri: () -> Unit,
     onLaporan: () -> Unit,
+    onBukaObservasi: (Int) -> Unit,
+    onDaftarObservasi: () -> Unit,
     viewModel: BerandaViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     val state by viewModel.uiState.collectAsState()
@@ -85,6 +88,34 @@ fun HalamanBeranda(
                     UbinAksi("Daftar Lokasi", Icons.Default.Place, onDaftarLokasi, Modifier.weight(1f))
                     UbinAksi("Galeri Foto", Icons.Default.Star, onGaleri, Modifier.weight(1f))
                     UbinAksi("Laporan", Icons.Default.Info, onLaporan, Modifier.weight(1f))
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                ) {
+                    JudulBagian("Temuan terbaru", Modifier.padding(top = 16.dp, bottom = 8.dp))
+                    TextButton(onClick = onDaftarObservasi) {
+                        Text("Lihat semua")
+                    }
+                }
+                when {
+                    state.memuat && state.temuanTerbaru.isEmpty() -> Memuat()
+                    state.temuanTerbaru.isEmpty() -> Text(
+                        "Belum ada temuan observasi.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(vertical = 12.dp)
+                    )
+                    else -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        state.temuanTerbaru.forEach { temuan ->
+                            KartuObservasi(
+                                observasi = temuan,
+                                tampilPengamat = false,
+                                onClick = { onBukaObservasi(temuan.id) }
+                            )
+                        }
+                    }
                 }
             }
         }
