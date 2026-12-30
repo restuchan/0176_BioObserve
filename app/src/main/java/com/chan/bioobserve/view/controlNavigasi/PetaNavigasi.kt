@@ -1,5 +1,13 @@
 package com.chan.bioobserve.view.controlNavigasi
 
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.ui.graphics.Color
+import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NamedNavArgument
+import androidx.navigation.NavGraphBuilder
+import com.chan.bioobserve.ui.theme.HijauGelapBaru
+import com.chan.bioobserve.ui.theme.Lime
+import com.chan.bioobserve.ui.theme.TemaBaru
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -55,6 +63,15 @@ private fun berandaUntuk(peran: String?) = if (peran == "admin") Destinasi.DASHB
 
 private val argumenId = listOf(navArgument(Destinasi.ARG_ID) { type = NavType.IntType })
 
+/** Sama seperti composable(), tetapi dibungkus tema desain baru. */
+private fun NavGraphBuilder.halamanBaru(
+    rute: String,
+    arguments: List<NamedNavArgument> = emptyList(),
+    isi: @Composable (NavBackStackEntry) -> Unit
+) {
+    composable(rute, arguments = arguments) { entri -> TemaBaru { isi(entri) } }
+}
+
 /** Peta navigasi aplikasi: seluruh rute, bilah navigasi bawah berbasis peran, dan penanganan sesi berakhir. */
 @Composable
 fun PetaNavigasi(navController: NavHostController = rememberNavController()) {
@@ -84,14 +101,32 @@ fun PetaNavigasi(navController: NavHostController = rememberNavController()) {
     Scaffold(
         bottomBar = {
             if (peran != null && menu.any { it.rute == rute }) {
+                if (rute == Destinasi.PROFIL) {
                 NavigationBar {
-                    menu.forEach { m ->
-                        NavigationBarItem(
-                            selected = rute == m.rute,
-                            onClick = { keTab(m.rute) },
-                            icon = { Icon(m.ikon, contentDescription = m.label) },
-                            label = { Text(m.label) }
-                        )
+                        menu.forEach { m ->
+                            NavigationBarItem(
+                                selected = rute == m.rute,
+                                onClick = { keTab(m.rute) },
+                                icon = { Icon(m.ikon, contentDescription = m.label) },
+                                label = { Text(m.label) }
+                            )
+                        }
+                    }
+                } else TemaBaru {
+                    NavigationBar(containerColor = Color.White) {
+                        menu.forEach { m ->
+                            NavigationBarItem(
+                                selected = rute == m.rute,
+                                onClick = { keTab(m.rute) },
+                                icon = { Icon(m.ikon, contentDescription = m.label) },
+                                label = { Text(m.label) },
+                                colors = NavigationBarItemDefaults.colors(
+                                    indicatorColor = Lime,
+                                    selectedIconColor = HijauGelapBaru,
+                                    selectedTextColor = HijauGelapBaru
+                                )
+                            )
+                        }
                     }
                 }
             }
@@ -119,7 +154,7 @@ fun PetaNavigasi(navController: NavHostController = rememberNavController()) {
                 )
             }
 
-            composable(Destinasi.BERANDA) {
+            halamanBaru(Destinasi.BERANDA) {
                 HalamanBeranda(
                     onTambahObservasi = { navController.navigate(Destinasi.formObservasi()) },
                     onDaftarLokasi = { navController.navigate(Destinasi.DAFTAR_LOKASI) },
@@ -127,7 +162,7 @@ fun PetaNavigasi(navController: NavHostController = rememberNavController()) {
                     onLaporan = { navController.navigate(Destinasi.LAPORAN) }
                 )
             }
-            composable(Destinasi.DASHBOARD) {
+            halamanBaru(Destinasi.DASHBOARD) {
                 HalamanDashboardAdmin(
                     onAntrianValidasi = { keTab(Destinasi.ANTRIAN_VALIDASI) },
                     onSemuaObservasi = { navController.navigate(Destinasi.DAFTAR_OBSERVASI) },
@@ -140,14 +175,14 @@ fun PetaNavigasi(navController: NavHostController = rememberNavController()) {
             }
 
             // ---------- Spesies dan kategori
-            composable(Destinasi.KATALOG) {
+            halamanBaru(Destinasi.KATALOG) {
                 HalamanKatalog(
                     adalahAdmin = adalahAdmin,
                     onDetail = { navController.navigate(Destinasi.detailSpesies(it)) },
                     onTambah = { navController.navigate(Destinasi.formSpesies()) }
                 )
             }
-            composable(Destinasi.DETAIL_SPESIES, arguments = argumenId) { e ->
+            halamanBaru(Destinasi.DETAIL_SPESIES, arguments = argumenId) { e ->
                 val id = e.arguments?.getInt(Destinasi.ARG_ID) ?: 0
                 HalamanDetailSpesies(
                     id = id,
@@ -156,7 +191,7 @@ fun PetaNavigasi(navController: NavHostController = rememberNavController()) {
                     onSelesaiHapus = { navController.popBackStack() }
                 )
             }
-            composable(Destinasi.FORM_SPESIES, arguments = argumenId) { e ->
+            halamanBaru(Destinasi.FORM_SPESIES, arguments = argumenId) { e ->
                 val id = e.arguments?.getInt(Destinasi.ARG_ID) ?: 0
                 HalamanFormSpesies(
                     id = id,
@@ -164,10 +199,10 @@ fun PetaNavigasi(navController: NavHostController = rememberNavController()) {
                     onSelesai = { navController.popBackStack() }
                 )
             }
-            composable(Destinasi.KATEGORI) { HalamanKategori(onKembali = { navController.popBackStack() }) }
+            halamanBaru(Destinasi.KATEGORI) { HalamanKategori(onKembali = { navController.popBackStack() }) }
 
             // ---------- Observasi dan foto
-            composable(Destinasi.DAFTAR_OBSERVASI) {
+            halamanBaru(Destinasi.DAFTAR_OBSERVASI) {
                 HalamanDaftarObservasi(
                     antrian = false,
                     adalahAdmin = adalahAdmin,
@@ -176,7 +211,7 @@ fun PetaNavigasi(navController: NavHostController = rememberNavController()) {
                     onKembali = if (adalahAdmin) ({ navController.popBackStack() }) else null
                 )
             }
-            composable(Destinasi.ANTRIAN_VALIDASI) {
+            halamanBaru(Destinasi.ANTRIAN_VALIDASI) {
                 HalamanDaftarObservasi(
                     antrian = true,
                     adalahAdmin = adalahAdmin,
@@ -185,7 +220,7 @@ fun PetaNavigasi(navController: NavHostController = rememberNavController()) {
                     onKembali = null
                 )
             }
-            composable(Destinasi.DETAIL_OBSERVASI, arguments = argumenId) { e ->
+            halamanBaru(Destinasi.DETAIL_OBSERVASI, arguments = argumenId) { e ->
                 val id = e.arguments?.getInt(Destinasi.ARG_ID) ?: 0
                 HalamanDetailObservasi(
                     id = id,
@@ -194,7 +229,7 @@ fun PetaNavigasi(navController: NavHostController = rememberNavController()) {
                     onSelesaiHapus = { navController.popBackStack() }
                 )
             }
-            composable(Destinasi.FORM_OBSERVASI, arguments = argumenId) { e ->
+            halamanBaru(Destinasi.FORM_OBSERVASI, arguments = argumenId) { e ->
                 val id = e.arguments?.getInt(Destinasi.ARG_ID) ?: 0
                 HalamanFormObservasi(
                     id = id,
@@ -208,7 +243,7 @@ fun PetaNavigasi(navController: NavHostController = rememberNavController()) {
                     }
                 )
             }
-            composable(Destinasi.GALERI) {
+            halamanBaru(Destinasi.GALERI) {
                 HalamanGaleri(
                     onKembali = { navController.popBackStack() },
                     onBukaObservasi = { navController.navigate(Destinasi.detailObservasi(it)) }
@@ -216,14 +251,14 @@ fun PetaNavigasi(navController: NavHostController = rememberNavController()) {
             }
 
             // ---------- Lokasi
-            composable(Destinasi.DAFTAR_LOKASI) {
+            halamanBaru(Destinasi.DAFTAR_LOKASI) {
                 HalamanDaftarLokasi(
                     onKembali = { navController.popBackStack() },
                     onTambah = { navController.navigate(Destinasi.formLokasi()) },
                     onUbah = { navController.navigate(Destinasi.formLokasi(it)) }
                 )
             }
-            composable(Destinasi.FORM_LOKASI, arguments = argumenId) { e ->
+            halamanBaru(Destinasi.FORM_LOKASI, arguments = argumenId) { e ->
                 val id = e.arguments?.getInt(Destinasi.ARG_ID) ?: 0
                 HalamanFormLokasi(
                     id = id,
@@ -233,16 +268,16 @@ fun PetaNavigasi(navController: NavHostController = rememberNavController()) {
             }
 
             // ---------- Peta, laporan, pengguna, profil
-            composable(Destinasi.PETA) {
+            halamanBaru(Destinasi.PETA) {
                 HalamanPeta(
                     onDetailObservasi = { navController.navigate(Destinasi.detailObservasi(it)) },
                     onKembali = if (adalahAdmin) ({ navController.popBackStack() }) else null
                 )
             }
-            composable(Destinasi.LAPORAN) {
+            halamanBaru(Destinasi.LAPORAN) {
                 HalamanLaporan(onKembali = if (adalahAdmin) null else ({ navController.popBackStack() }))
             }
-            composable(Destinasi.PENGGUNA) { HalamanPengguna(onKembali = { navController.popBackStack() }) }
+            halamanBaru(Destinasi.PENGGUNA) { HalamanPengguna(onKembali = { navController.popBackStack() }) }
             composable(Destinasi.PROFIL) {
                 HalamanProfil(
                     onLogout = {
