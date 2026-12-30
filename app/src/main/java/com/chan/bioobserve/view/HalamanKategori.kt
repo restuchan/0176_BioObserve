@@ -37,18 +37,14 @@ fun HalamanKategori(
     EfekPesan(state.pesan, snackbar) { viewModel.bersihkanPesan() }
 
     Scaffold(
-        topBar = { BilahAtas("Kelola Kategori", onKembali) },
+        topBar = { BilahAtas("Kategori", onKembali, subjudul = "Klasifikasi spesies") },
         snackbarHost = { SnackbarHost(snackbar) },
-        floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = {
-                    diedit = null
-                    viewModel.bersihkanGalat()
-                    dialogForm = true
-                },
-                icon = { Icon(Icons.Default.Add, contentDescription = null) },
-                text = { Text("Tambah") }
-            )
+        bottomBar = {
+            TombolBawah("+ Tambah") {
+                diedit = null
+                viewModel.bersihkanGalat()
+                dialogForm = true
+            }
         }
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 12.dp)) {
@@ -56,34 +52,20 @@ fun HalamanKategori(
             if (state.daftar.isEmpty() && !state.memuat) {
                 PesanKosong("Belum ada kategori.")
             } else {
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 88.dp)) {
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 16.dp)) {
                     items(state.daftar, key = { it.id }) { k ->
-                        Card(
-                            modifier = Modifier.fillMaxWidth(),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-                        ) {
-                            Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Box(
-                                    modifier = Modifier.size(44.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer),
-                                    contentAlignment = Alignment.Center
-                                ) { Icon(Icons.Default.Menu, contentDescription = null, tint = MaterialTheme.colorScheme.primary) }
-                                Spacer(Modifier.width(12.dp))
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(k.namaKategori, style = MaterialTheme.typography.titleMedium)
-                                    Text("${k.jumlahSpesies ?: 0} spesies", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
-                                    if (!k.deskripsi.isNullOrBlank()) {
-                                        Text(k.deskripsi, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
-                                    }
-                                }
-                                IconButton(onClick = {
-                                    diedit = k
-                                    viewModel.bersihkanGalat()
-                                    dialogForm = true
-                                }) { Icon(Icons.Default.Edit, contentDescription = "Ubah") }
-                                IconButton(onClick = { dihapus = k }) { Icon(Icons.Default.Delete, contentDescription = "Hapus") }
-                            }
-                        }
+                        KartuBaris(k.namaKategori.take(1).uppercase(), isi = {
+                            Text(k.namaKategori, style = MaterialTheme.typography.titleMedium)
+                            Text("${k.jumlahSpesies ?: 0} spesies", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                            if (!k.deskripsi.isNullOrBlank()) Text(k.deskripsi, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
+                        }, akhir = {
+                            IconButton(onClick = {
+                                diedit = k
+                                viewModel.bersihkanGalat()
+                                dialogForm = true
+                            }) { Icon(Icons.Default.Edit, contentDescription = "Ubah") }
+                            IconButton(onClick = { dihapus = k }) { Icon(Icons.Default.Delete, contentDescription = "Hapus") }
+                        })
                     }
                 }
             }

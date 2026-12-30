@@ -37,47 +37,27 @@ fun HalamanDaftarLokasi(
     EfekPesan(state.pesan, snackbar) { viewModel.bersihkanPesan() }
 
     Scaffold(
-        topBar = { BilahAtas("Lokasi Penemuan", onKembali) },
+        topBar = { BilahAtas("Daftar Lokasi", onKembali, subjudul = "Titik penemuan") },
         snackbarHost = { SnackbarHost(snackbar) },
-        floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = onTambah,
-                icon = { Icon(Icons.Default.Add, contentDescription = null) },
-                text = { Text("Tambah") }
-            )
-        }
+        bottomBar = { TombolBawah("+ Tambah", onTambah) }
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 12.dp)) {
             KotakCari(state.cari, viewModel::onCariChange, { viewModel.muat() }, modifier = Modifier.padding(vertical = 12.dp), placeholder = "Cari nama lokasi atau habitat")
             if (state.daftar.isEmpty() && !state.memuat) {
                 PesanKosong("Belum ada lokasi.")
             } else {
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 88.dp)) {
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 16.dp)) {
                     items(state.daftar, key = { it.id }) { l ->
-                        Card(
-                            modifier = Modifier.fillMaxWidth(),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-                        ) {
-                            Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Box(
-                                    modifier = Modifier.size(44.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer),
-                                    contentAlignment = Alignment.Center
-                                ) { Icon(Icons.Default.Place, contentDescription = null, tint = MaterialTheme.colorScheme.primary) }
-                                Spacer(Modifier.width(12.dp))
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(l.namaLokasi, style = MaterialTheme.typography.titleMedium)
-                                    Text("%.5f, %.5f".format(l.latitude, l.longitude), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    if (!l.tipeHabitat.isNullOrBlank()) {
-                                        LabelKecil(l.tipeHabitat, MaterialTheme.colorScheme.secondaryContainer, Modifier.padding(top = 4.dp), MaterialTheme.colorScheme.onSecondaryContainer)
-                                    }
-                                }
-                                if (state.adalahAdmin) {
-                                    IconButton(onClick = { onUbah(l.id) }) { Icon(Icons.Default.Edit, contentDescription = "Ubah") }
-                                    IconButton(onClick = { dihapus = l }) { Icon(Icons.Default.Delete, contentDescription = "Hapus") }
-                                }
+                        KartuBaris("📍", isi = {
+                            Text(l.namaLokasi, style = MaterialTheme.typography.titleMedium)
+                            Text("%.5f, %.5f".format(l.latitude, l.longitude), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            if (!l.tipeHabitat.isNullOrBlank()) Text(l.tipeHabitat, style = MaterialTheme.typography.bodySmall)
+                        }, akhir = {
+                            if (state.adalahAdmin) {
+                                IconButton(onClick = { onUbah(l.id) }) { Icon(Icons.Default.Edit, contentDescription = "Ubah") }
+                                IconButton(onClick = { dihapus = l }) { Icon(Icons.Default.Delete, contentDescription = "Hapus") }
                             }
-                        }
+                        })
                     }
                     item { TombolMuatLagi(state.halaman < state.totalHalaman, state.memuat) { viewModel.muatLagi() } }
                 }

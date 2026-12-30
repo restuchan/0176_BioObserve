@@ -30,7 +30,7 @@ fun HalamanPengguna(
     SaatLanjut { viewModel.muat() }
     EfekPesan(state.pesan, snackbar) { viewModel.bersihkanPesan() }
 
-    Scaffold(topBar = { BilahAtas("Kelola Pengguna", onKembali) }, snackbarHost = { SnackbarHost(snackbar) }) { padding ->
+    Scaffold(topBar = { BilahAtas("Pengguna", onKembali, subjudul = "Panel admin") }, snackbarHost = { SnackbarHost(snackbar) }) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 12.dp)) {
             KotakCari(state.cari, viewModel::onCariChange, { viewModel.muat() }, modifier = Modifier.padding(vertical = 12.dp), placeholder = "Cari nama atau email")
             if (state.daftar.isEmpty() && !state.memuat) {
@@ -38,46 +38,21 @@ fun HalamanPengguna(
             } else {
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 16.dp)) {
                     items(state.daftar, key = { it.id }) { p ->
-                        Card(
-                            modifier = Modifier.fillMaxWidth(),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-                        ) {
-                            Column(modifier = Modifier.padding(12.dp)) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Box(
-                                        modifier = Modifier.size(44.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Text(
-                                            p.nama.take(1).uppercase(),
-                                            style = MaterialTheme.typography.titleMedium,
-                                            color = MaterialTheme.colorScheme.primary
-                                        )
-                                    }
-                                    Spacer(Modifier.width(12.dp))
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(p.nama, style = MaterialTheme.typography.titleMedium)
-                                        Text(p.email, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                        Text("${p.jumlahObservasi ?: 0} observasi", style = MaterialTheme.typography.bodySmall)
-                                    }
-                                    LabelKecil(
-                                        if (p.role == "admin") "Admin" else "Observer",
-                                        if (p.role == "admin") WarnaStatus.Menunggu else MaterialTheme.colorScheme.primary
-                                    )
-                                }
-                                if (p.id != state.idSaya) {
-                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        TextButton(onClick = {
-                                            viewModel.ubahPeran(p.id, if (p.role == "admin") "observer" else "admin")
-                                        }) { Text(if (p.role == "admin") "Jadikan Observer" else "Jadikan Admin") }
-                                        TextButton(onClick = { dihapus = p }) { Text("Hapus") }
-                                    }
-                                } else {
-                                    Text("(akun Anda)", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
+                        KartuBaris(p.nama.take(1).uppercase(), isi = {
+                            Text(if (p.id == state.idSaya) "${p.nama} (akun Anda)" else p.nama, style = MaterialTheme.typography.titleMedium)
+                            Text(p.email, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("${p.jumlahObservasi ?: 0} observasi", style = MaterialTheme.typography.bodySmall)
+                            if (p.id != state.idSaya) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    TextButton(onClick = {
+                                        viewModel.ubahPeran(p.id, if (p.role == "admin") "observer" else "admin")
+                                    }) { Text(if (p.role == "admin") "Jadikan Observer" else "Jadikan Admin") }
+                                    TextButton(onClick = { dihapus = p }) { Text("Hapus", color = MaterialTheme.colorScheme.error) }
                                 }
                             }
-                        }
+                        }, akhir = {
+                            Text(if (p.role == "admin") "Admin" else "Observer", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                        })
                     }
                     item { TombolMuatLagi(state.halaman < state.totalHalaman, state.memuat) { viewModel.muatLagi() } }
                 }
