@@ -33,14 +33,22 @@ app/src/main/java/com/chan/bioobserve/
   modeldata/     data class API (Pengguna, Spesies, Observasi, Laporan, dst.)
   repositori/    ApiService (Retrofit), PenyimpanTokenSesi (DataStore), PembaruToken, repositori per fitur
   viewmodel/     ViewModel tiap layar dan PenyediaViewModel
+  ui/theme/      Color, Type, Theme (tema hijau alam, terang dan gelap)
   util/          Validators, Konfigurasi, BerkasLokal, LokasiPerangkat, Format
   view/          Halaman* (layar)
     controlNavigasi/  PetaNavigasi
     route/            Destinasi
-    komponen/         komponen reusable (FormField, KotakCari, PetaOsm, PemilihFotoDialog, dst.)
+    komponen/         komponen reusable (FormField, KotakCari, KartuSpesies, KartuObservasi, UbinAksi, HeaderGradien, PetaOsm, PemilihFotoDialog, dst.)
 ```
 
-## 4. Progress Mingguan (Weekly Progress)
+## 4. Desain Antarmuka
+- **Tema:** hijau alam berbasis Material 3 (`ui/theme`), mendukung mode terang dan gelap. Warna dinamis dimatikan agar identitas warna aplikasi konsisten.
+- **Tipografi dan bentuk:** hierarki judul tegas (`headline`, `title`, `body`) dan sudut membulat seragam.
+- **Warna bermakna:** status validasi (menunggu oranye, valid hijau, ditolak merah) dan status konservasi IUCN (LC hijau hingga CR merah dan EX gelap).
+- **Komponen reusable** (`view/komponen`): `HeaderGradien`, `KartuBagian`, `UbinAksi`, `KartuAngka` berikon, `KartuSpesies`, `KartuObservasi`, `LencanaStatus`, `LencanaKonservasi`, `LabelKecil`, `FormField` dengan ikon, `KotakCari` berbentuk kapsul, serta tampilan data kosong berikon.
+- **Halaman:** splash dan login/register berlatar gradien dengan logo; beranda dan dashboard memakai header sambutan, kartu ringkasan, dan menu cepat; form dikelompokkan dalam kartu; daftar memakai kartu dengan garis status; galeri berupa kisi foto dengan keterangan; profil berfoto bulat.
+
+## 5. Progress Mingguan (Weekly Progress)
 
 ### Minggu 1
 - **Inisialisasi Proyek** (`7f3784a`, `c69acf2`): Initial commit repository dan penambahan dependency Navigation Compose serta ViewModel Compose.
@@ -58,3 +66,12 @@ app/src/main/java/com/chan/bioobserve/
 - **ViewModel** (`hash`, `hash`, `hash`, `hash`, `hash`, `hash`): ViewModel dengan pabrik `PenyediaViewModel` untuk seluruh layar.
 - **Komponen UI** (`hash`, `hash`): Komponen reusable termasuk pemilih foto kamera/galeri dan peta OpenStreetMap.
 - **Layar dan Navigasi** (`hash`, `hash`, `hash`, `hash`, `hash`, `hash`, `hash`, `hash`): Login dan register terhubung API, katalog dan form spesies, kategori, lokasi, observasi dan foto, galeri, peta, laporan, pengguna, profil, serta navigasi berbasis peran.
+
+### Minggu 3
+- **Tema Aplikasi** (`hash`, `hash`): Palet hijau alam terang dan gelap, tipografi, bentuk, serta penonaktifan warna dinamis.
+- **Komponen UI** (`hash`, `hash`, `hash`, `hash`): Bilah atas, kolom isian berikon, kotak cari kapsul, label status validasi dan konservasi, kartu angka berikon, header gradien, kartu bagian, ubin aksi, kartu spesies, dan kartu observasi.
+- **Halaman Awal** (`hash`, `hash`): Splash, login, register, beranda Observer, dan dashboard Admin dengan desain baru.
+- **Spesies dan Form** (`hash`, `hash`): Katalog dan detail spesies, serta form spesies, lokasi, dan observasi yang dikelompokkan dalam kartu.
+- **Kategori, Lokasi, Observasi** (`hash`, `hash`): Daftar kategori dan lokasi berikon, daftar dan detail observasi dengan garis status.
+- **Galeri, Peta, Laporan, Pengguna, Profil** (`hash`, `hash`): Kisi foto, kartu informasi pada peta, laporan berkartu dengan grafik batang, kartu pengguna, dan profil berfoto bulat.
+- **Dokumentasi** (`hash`): Pembaruan README bagian desain antarmuka dan progress.
