@@ -56,7 +56,7 @@ fun HalamanFormLokasi(
     }
 
     Scaffold(
-        topBar = { BilahAtas(if (id == 0) "Tambah Lokasi" else "Ubah Lokasi", onKembali) },
+        topBar = { BilahAtas(if (id == 0) "Tambah Lokasi" else "Ubah Lokasi", onKembali, subjudul = "Lokasi penemuan") },
         snackbarHost = { SnackbarHost(snackbar) }
     ) { padding ->
         Column(

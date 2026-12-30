@@ -40,7 +40,7 @@ fun HalamanFormSpesies(
     PemilihFotoDialog(tampil = dialogFoto, onTutup = { dialogFoto = false }, onFoto = { foto = it })
 
     Scaffold(
-        topBar = { BilahAtas(if (id == 0) "Tambah Spesies" else "Ubah Spesies", onKembali) },
+        topBar = { BilahAtas(if (id == 0) "Tambah Spesies" else "Ubah Spesies", onKembali, subjudul = "Katalog") },
         snackbarHost = { SnackbarHost(snackbar) }
     ) { padding ->
         Column(

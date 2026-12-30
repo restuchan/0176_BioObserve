@@ -30,7 +30,7 @@ fun HalamanFormObservasi(
     EfekPesan(state.pesan, snackbar) { viewModel.bersihkanPesan() }
 
     Scaffold(
-        topBar = { BilahAtas(if (id == 0) "Tambah Observasi" else "Ubah Observasi", onKembali) },
+        topBar = { BilahAtas(if (id == 0) "Tambah Observasi" else "Ubah Observasi", onKembali, subjudul = "Catat temuanmu") },
         snackbarHost = { SnackbarHost(snackbar) }
     ) { padding ->
         Column(
