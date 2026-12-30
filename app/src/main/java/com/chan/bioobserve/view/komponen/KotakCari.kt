@@ -1,6 +1,7 @@
 package com.chan.bioobserve.view.komponen
 
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -13,8 +14,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
 
-/** Kolom pencarian; pencarian dijalankan saat tombol Search pada keyboard ditekan. */
+/** Kolom pencarian berbentuk kapsul; pencarian dijalankan saat tombol Search pada keyboard ditekan. */
 @Composable
 fun KotakCari(
     nilai: String,
@@ -28,6 +30,7 @@ fun KotakCari(
         onValueChange = onNilaiChange,
         placeholder = { Text(placeholder) },
         singleLine = true,
+        shape = RoundedCornerShape(28.dp),
         modifier = modifier.fillMaxWidth(),
         leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
         trailingIcon = {
