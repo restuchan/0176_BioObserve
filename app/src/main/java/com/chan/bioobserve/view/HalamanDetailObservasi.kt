@@ -1,5 +1,7 @@
 package com.chan.bioobserve.view
 
+import com.chan.bioobserve.view.komponen.KartuAngka
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -51,19 +53,16 @@ fun HalamanDetailObservasi(
                 modifier = Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                KartuBagian {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(o.namaLokal, style = MaterialTheme.typography.headlineSmall)
-                            Text(
-                                o.namaIlmiah,
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontStyle = FontStyle.Italic,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        LencanaStatus(o.statusValidasi)
-                    }
+                FotoUrl(o.fotoUtama, modifier = Modifier.fillMaxWidth().height(220.dp))
+                LencanaStatus(o.statusValidasi)
+                Column {
+                    Text(o.namaLokal, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                    Text(o.namaIlmiah, style = MaterialTheme.typography.bodyMedium, fontStyle = FontStyle.Italic, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    KartuAngka("Individu", o.jumlahIndividu.toString(), Modifier.weight(1f))
+                    KartuAngka("Foto", (o.foto?.size ?: 0).toString(), Modifier.weight(1f))
+                }
                     if (o.statusValidasi == "ditolak" && !o.catatanValidasi.isNullOrBlank()) {
                         Text(
                             "Alasan penolakan: ${o.catatanValidasi}",
@@ -72,7 +71,6 @@ fun HalamanDetailObservasi(
                             modifier = Modifier.padding(top = 6.dp)
                         )
                     }
-                }
                 KartuBagian(judul = "Informasi temuan") {
                     BarisInfo("Kategori", o.namaKategori)
                     BarisInfo("Lokasi", "${o.namaLokasi} (%.5f, %.5f)".format(o.latitude, o.longitude))
@@ -101,16 +99,16 @@ fun HalamanDetailObservasi(
 
                 if (state.adalahAdmin) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                        Button(
-                            onClick = { viewModel.validasi(id, true, "") },
-                            enabled = !state.memproses && o.statusValidasi != "valid",
-                            modifier = Modifier.weight(1f)
-                        ) { Text("Validasi") }
                         OutlinedButton(
                             onClick = { dialogTolak = true },
                             enabled = !state.memproses && o.statusValidasi != "ditolak",
                             modifier = Modifier.weight(1f)
                         ) { Text("Tolak") }
+                        Button(
+                            onClick = { viewModel.validasi(id, true, "") },
+                            enabled = !state.memproses && o.statusValidasi != "valid",
+                            modifier = Modifier.weight(1f)
+                        ) { Text("Validasi") }
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
