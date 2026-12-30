@@ -29,7 +29,7 @@ class RegisterViewModel(private val auth: AuthRepositori) : ViewModel() {
     private val _uiState = MutableStateFlow(RegisterUiState())
     val uiState: StateFlow<RegisterUiState> = _uiState.asStateFlow()
 
-    fun onNameChange(v: String) = _uiState.update { it.copy(name = v, nameError = null) }
+    fun onNameChange(v: String) = _uiState.update { it.copy(name = v.filter { c -> !c.isDigit() }.take(100), nameError = null) }
     fun onEmailChange(v: String) = _uiState.update { it.copy(email = v, emailError = null) }
     fun onPasswordChange(v: String) = _uiState.update { it.copy(password = v, passwordError = null) }
     fun onConfirmChange(v: String) = _uiState.update { it.copy(confirmPassword = v, confirmError = null) }
