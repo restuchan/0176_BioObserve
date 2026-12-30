@@ -39,17 +39,9 @@ fun HalamanDaftarObservasi(
     }
 
     Scaffold(
-        topBar = { BilahAtas(judul, onKembali) },
+        topBar = { BilahAtas(judul, onKembali, subjudul = "Catatan lapangan") },
         snackbarHost = { SnackbarHost(snackbar) },
-        floatingActionButton = {
-            if (!adalahAdmin && !antrian) {
-                ExtendedFloatingActionButton(
-                    onClick = onTambah,
-                    icon = { Icon(Icons.Default.Add, contentDescription = null) },
-                    text = { Text("Observasi") }
-                )
-            }
-        }
+        bottomBar = { if (!adalahAdmin && !antrian) TombolBawah("+ Observasi", onTambah) }
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 12.dp)) {
             KotakCari(
@@ -57,10 +49,9 @@ fun HalamanDaftarObservasi(
                 modifier = Modifier.padding(top = 12.dp), placeholder = "Cari spesies, lokasi, atau catatan"
             )
             if (!antrian) {
-                PilihanDropdown(
-                    label = "Status",
+                ChipFilter(
                     pilihan = listOf("" to "Semua", "menunggu" to "Menunggu", "valid" to "Valid", "ditolak" to "Ditolak"),
-                    nilaiTerpilih = state.status ?: "",
+                    terpilih = state.status ?: "",
                     onPilih = { viewModel.pilihStatus(it.ifBlank { null }) },
                     modifier = Modifier.padding(vertical = 8.dp)
                 )
@@ -75,7 +66,7 @@ fun HalamanDaftarObservasi(
             if (state.daftar.isEmpty() && !state.memuat) {
                 PesanKosong(if (antrian) "Tidak ada observasi yang menunggu validasi." else "Belum ada observasi.")
             } else {
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 88.dp)) {
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 16.dp)) {
                     items(state.daftar, key = { it.id }) { o ->
                         KartuObservasi(o, tampilPengamat = adalahAdmin, onClick = { onDetail(o.id) })
                     }
