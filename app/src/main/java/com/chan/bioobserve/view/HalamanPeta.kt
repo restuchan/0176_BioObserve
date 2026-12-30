@@ -26,13 +26,12 @@ fun HalamanPeta(
     SaatLanjut { viewModel.muat() }
     EfekPesan(state.pesan, snackbar) { viewModel.bersihkanPesan() }
 
-    Scaffold(topBar = { BilahAtas("Peta Sebaran Spesies", onKembali) }, snackbarHost = { SnackbarHost(snackbar) }) { padding ->
+    Scaffold(topBar = { BilahAtas("Peta Sebaran", onKembali, subjudul = "OpenStreetMap") }, snackbarHost = { SnackbarHost(snackbar) }) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
             Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
-                PilihanDropdown(
-                    label = "Kategori",
+                ChipFilter(
                     pilihan = listOf("" to "Semua") + state.kategori.map { it.id.toString() to it.namaKategori },
-                    nilaiTerpilih = state.kategoriId?.toString() ?: "",
+                    terpilih = state.kategoriId?.toString() ?: "",
                     onPilih = { viewModel.pilihKategori(it.toIntOrNull()) }
                 )
                 Text(
