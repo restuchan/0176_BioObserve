@@ -32,7 +32,7 @@ fun PilihanDropdown(
     val teks = pilihan.firstOrNull { it.first == nilaiTerpilih }?.second ?: "Pilih"
     Column(modifier = modifier.fillMaxWidth()) {
         Box {
-            OutlinedButton(onClick = { terbuka = true }, modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(onClick = { terbuka = true }, shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth()) {
                 Text("$label: $teks", maxLines = 1)
             }
             DropdownMenu(expanded = terbuka, onDismissRequest = { terbuka = false }) {
