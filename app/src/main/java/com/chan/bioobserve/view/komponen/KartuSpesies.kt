@@ -1,5 +1,6 @@
 package com.chan.bioobserve.view.komponen
 
+import com.chan.bioobserve.ui.theme.warnaKonservasi
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -31,7 +32,7 @@ fun KartuSpesies(spesies: Spesies, onClick: () -> Unit, modifier: Modifier = Mod
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Row(modifier = Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            FotoUrl(spesies.fotoReferensi, modifier = Modifier.size(84.dp))
+            FotoUrl(spesies.fotoReferensi, modifier = Modifier.size(56.dp))
             Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(spesies.namaLokal, style = MaterialTheme.typography.titleMedium, maxLines = 1)
@@ -42,19 +43,9 @@ fun KartuSpesies(spesies: Spesies, onClick: () -> Unit, modifier: Modifier = Mod
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1
                 )
-                Row(
-                    modifier = Modifier.padding(top = 6.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    LabelKecil(
-                        spesies.namaKategori,
-                        MaterialTheme.colorScheme.secondaryContainer,
-                        warnaTeks = MaterialTheme.colorScheme.onSecondaryContainer
-                    )
-                    LencanaKonservasi(spesies.statusKonservasi)
-                }
+                Text(spesies.namaKategori, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+            Text(spesies.statusKonservasi, color = warnaKonservasi(spesies.statusKonservasi), style = MaterialTheme.typography.labelLarge)
         }
     }
 }
