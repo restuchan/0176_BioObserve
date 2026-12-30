@@ -37,21 +37,19 @@ fun HalamanLaporan(
     SaatLanjut { viewModel.muat() }
     EfekPesan(state.pesan, snackbar) { viewModel.bersihkanPesan() }
 
-    Scaffold(topBar = { BilahAtas("Laporan", onKembali) }, snackbarHost = { SnackbarHost(snackbar) }) { padding ->
+    Scaffold(topBar = { BilahAtas("Laporan", onKembali, subjudul = "Ringkasan keanekaragaman") }, snackbarHost = { SnackbarHost(snackbar) }) { padding ->
         Column(
             modifier = Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             if (state.memuat && state.ringkasan == null) Memuat()
             state.ringkasan?.let { r ->
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                    KartuAngka("Spesies teramati", r.totalSpesies.toString(), Modifier.weight(1f), Icons.Default.Star)
-                    KartuAngka("Observasi", r.totalObservasi.toString(), Modifier.weight(1f), Icons.Default.Check)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    KotakAngka("Spesies", r.totalSpesies.toString(), Modifier.weight(1f))
+                    KotakAngka("Observasi", r.totalObservasi.toString(), Modifier.weight(1f))
+                    KotakAngka("Individu", r.totalIndividu.toString(), Modifier.weight(1f))
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                    KartuAngka("Total individu", r.totalIndividu.toString(), Modifier.weight(1f), Icons.Default.Info)
-                    KartuAngka("Lokasi", r.totalLokasi.toString(), Modifier.weight(1f), Icons.Default.Place)
-                }
+                Text("${r.totalLokasi} lokasi penemuan", style = MaterialTheme.typography.bodySmall)
                 r.perStatus?.let { s ->
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         LabelKecil("${s.menunggu} menunggu", WarnaStatus.Menunggu)
@@ -74,8 +72,23 @@ fun HalamanLaporan(
                     TextButton(onClick = { viewModel.ubahTahun(1) }) { Text(">") }
                 }
                 val maksBulan = (state.perBulan.maxOfOrNull { it.jumlahObservasi } ?: 0).coerceAtLeast(1)
-                state.perBulan.forEach { b ->
-                    BarisGrafik(NAMA_BULAN.getOrElse(b.bulan - 1) { b.bulan.toString() }, b.jumlahObservasi, maksBulan)
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.Bottom) {
+                    state.perBulan.forEach { b ->
+                        Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(b.jumlahObservasi.toString(), style = MaterialTheme.typography.labelSmall)
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height((4 + 96 * b.jumlahObservasi / maksBulan).dp)
+                                    .clip(RoundedCornerShape(4.dp))
+                                    .background(
+                                        if (b.jumlahObservasi == maksBulan) MaterialTheme.colorScheme.primary
+                                        else MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
+                                    )
+                            )
+                            Text(NAMA_BULAN.getOrElse(b.bulan - 1) { b.bulan.toString() }.take(1), style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
                 }
             }
 
@@ -96,6 +109,17 @@ fun HalamanLaporan(
                     }
                 }
             }
+        }
+    }
+}
+
+/** Kotak putih berisi satu angka ringkasan. */
+@Composable
+private fun KotakAngka(label: String, angka: String, modifier: Modifier = Modifier) {
+    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surface, modifier = modifier) {
+        Column(modifier = Modifier.padding(12.dp)) {
+            Text(angka, style = MaterialTheme.typography.titleLarge)
+            Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
