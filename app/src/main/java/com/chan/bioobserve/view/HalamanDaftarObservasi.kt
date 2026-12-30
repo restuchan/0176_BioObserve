@@ -1,6 +1,5 @@
 package com.chan.bioobserve.view
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -8,11 +7,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.chan.bioobserve.util.tampilTanggal
 import com.chan.bioobserve.view.komponen.*
 import com.chan.bioobserve.viewmodel.DaftarObservasiViewModel
 import com.chan.bioobserve.viewmodel.PenyediaViewModel
@@ -46,41 +43,41 @@ fun HalamanDaftarObservasi(
         snackbarHost = { SnackbarHost(snackbar) },
         floatingActionButton = {
             if (!adalahAdmin && !antrian) {
-                FloatingActionButton(onClick = onTambah) { Icon(Icons.Default.Add, contentDescription = "Tambah observasi") }
+                ExtendedFloatingActionButton(
+                    onClick = onTambah,
+                    icon = { Icon(Icons.Default.Add, contentDescription = null) },
+                    text = { Text("Observasi") }
+                )
             }
         }
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 12.dp)) {
-            KotakCari(state.cari, viewModel::onCariChange, { viewModel.muat() }, placeholder = "Cari spesies, lokasi, atau catatan")
+            KotakCari(
+                state.cari, viewModel::onCariChange, { viewModel.muat() },
+                modifier = Modifier.padding(top = 12.dp), placeholder = "Cari spesies, lokasi, atau catatan"
+            )
             if (!antrian) {
                 PilihanDropdown(
                     label = "Status",
                     pilihan = listOf("" to "Semua", "menunggu" to "Menunggu", "valid" to "Valid", "ditolak" to "Ditolak"),
                     nilaiTerpilih = state.status ?: "",
                     onPilih = { viewModel.pilihStatus(it.ifBlank { null }) },
-                    modifier = Modifier.padding(vertical = 4.dp)
+                    modifier = Modifier.padding(vertical = 8.dp)
                 )
             } else {
-                Text("${state.total} observasi menunggu validasi", modifier = Modifier.padding(vertical = 8.dp))
+                Text(
+                    "${state.total} observasi menunggu validasi",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(vertical = 10.dp)
+                )
             }
             if (state.daftar.isEmpty() && !state.memuat) {
                 PesanKosong(if (antrian) "Tidak ada observasi yang menunggu validasi." else "Belum ada observasi.")
             } else {
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 88.dp)) {
                     items(state.daftar, key = { it.id }) { o ->
-                        Card(modifier = Modifier.fillMaxWidth().clickable { onDetail(o.id) }) {
-                            Row(modifier = Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                FotoUrl(o.fotoUtama, modifier = Modifier.size(72.dp))
-                                Spacer(Modifier.width(12.dp))
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(o.namaLokal, style = MaterialTheme.typography.titleMedium)
-                                    Text("${o.namaLokasi} - ${tampilTanggal(o.tanggal)}", style = MaterialTheme.typography.bodySmall)
-                                    Text("${o.jumlahIndividu} individu", style = MaterialTheme.typography.bodySmall)
-                                    if (adalahAdmin) Text("Oleh ${o.namaPengamat}", style = MaterialTheme.typography.bodySmall)
-                                }
-                                LencanaStatus(o.statusValidasi)
-                            }
-                        }
+                        KartuObservasi(o, tampilPengamat = adalahAdmin, onClick = { onDetail(o.id) })
                     }
                     item { TombolMuatLagi(state.halaman < state.totalHalaman, state.memuat) { viewModel.muatLagi() } }
                 }

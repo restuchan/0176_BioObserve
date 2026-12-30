@@ -7,6 +7,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.chan.bioobserve.modeldata.FotoObservasi
@@ -48,47 +49,56 @@ fun HalamanDetailObservasi(
         } else {
             Column(
                 modifier = Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(o.namaLokal, style = MaterialTheme.typography.headlineSmall)
-                        Text(o.namaIlmiah, style = MaterialTheme.typography.bodyMedium)
+                KartuBagian {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(o.namaLokal, style = MaterialTheme.typography.headlineSmall)
+                            Text(
+                                o.namaIlmiah,
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontStyle = FontStyle.Italic,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        LencanaStatus(o.statusValidasi)
                     }
-                    LencanaStatus(o.statusValidasi)
+                    if (o.statusValidasi == "ditolak" && !o.catatanValidasi.isNullOrBlank()) {
+                        Text(
+                            "Alasan penolakan: ${o.catatanValidasi}",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.padding(top = 6.dp)
+                        )
+                    }
                 }
-                Spacer(Modifier.height(8.dp))
-                BarisInfo("Kategori", o.namaKategori)
-                BarisInfo("Lokasi", "${o.namaLokasi} (%.5f, %.5f)".format(o.latitude, o.longitude))
-                BarisInfo("Tanggal", tampilTanggal(o.tanggal))
-                BarisInfo("Jumlah individu", o.jumlahIndividu.toString())
-                BarisInfo("Cuaca", o.cuaca)
-                BarisInfo("Catatan", o.catatan)
-                BarisInfo("Pengamat", o.namaPengamat)
-                if (o.statusValidasi == "ditolak") BarisInfo("Alasan penolakan", o.catatanValidasi)
-
-                Spacer(Modifier.height(12.dp))
-                Text("Foto (${o.foto?.size ?: 0})", style = MaterialTheme.typography.titleMedium)
-                if (o.foto.isNullOrEmpty()) Text("Belum ada foto.", style = MaterialTheme.typography.bodySmall)
-                o.foto?.forEach { f ->
-                    Card(modifier = Modifier.fillMaxWidth()) {
-                        Column(modifier = Modifier.padding(8.dp)) {
-                            FotoUrl(f.pathFoto, modifier = Modifier.fillMaxWidth().height(200.dp))
-                            Text(f.keterangan ?: "Tanpa keterangan", style = MaterialTheme.typography.bodySmall)
-                            if (state.bisaUbah || state.adalahAdmin) {
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    if (state.bisaUbah) TextButton(onClick = { fotoDiedit = f }) { Text("Ubah keterangan") }
-                                    TextButton(onClick = { fotoDihapus = f }) { Text("Hapus foto") }
-                                }
+                KartuBagian(judul = "Informasi temuan") {
+                    BarisInfo("Kategori", o.namaKategori)
+                    BarisInfo("Lokasi", "${o.namaLokasi} (%.5f, %.5f)".format(o.latitude, o.longitude))
+                    BarisInfo("Tanggal", tampilTanggal(o.tanggal))
+                    BarisInfo("Jumlah individu", o.jumlahIndividu.toString())
+                    BarisInfo("Cuaca", o.cuaca)
+                    BarisInfo("Catatan", o.catatan)
+                    BarisInfo("Pengamat", o.namaPengamat)
+                }
+                KartuBagian(judul = "Foto (${o.foto?.size ?: 0})") {
+                    if (o.foto.isNullOrEmpty()) Text("Belum ada foto.", style = MaterialTheme.typography.bodySmall)
+                    o.foto?.forEach { f ->
+                        FotoUrl(f.pathFoto, modifier = Modifier.fillMaxWidth().height(200.dp))
+                        Text(f.keterangan ?: "Tanpa keterangan", style = MaterialTheme.typography.bodySmall)
+                        if (state.bisaUbah || state.adalahAdmin) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                if (state.bisaUbah) TextButton(onClick = { fotoDiedit = f }) { Text("Ubah keterangan") }
+                                TextButton(onClick = { fotoDihapus = f }) { Text("Hapus foto") }
                             }
                         }
                     }
-                }
-                if (state.bisaUbah) {
-                    OutlinedButton(onClick = { dialogFoto = true }, modifier = Modifier.fillMaxWidth()) { Text("Tambah foto") }
+                    if (state.bisaUbah) {
+                        OutlinedButton(onClick = { dialogFoto = true }, modifier = Modifier.fillMaxWidth()) { Text("Tambah foto") }
+                    }
                 }
 
-                Spacer(Modifier.height(12.dp))
                 if (state.adalahAdmin) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                         Button(
