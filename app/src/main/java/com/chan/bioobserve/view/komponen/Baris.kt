@@ -6,41 +6,81 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.chan.bioobserve.ui.theme.HijauGelapBaru
+import com.chan.bioobserve.ui.theme.Lime
+import com.chan.bioobserve.ui.theme.LokalDesainBaru
 
-/** Baris putih membulat dengan kotak inisial di kiri. */
+/** Baris kartu putih dengan kotak ikon/inisial di kiri. */
 @Composable
-fun KartuBaris(inisial: String, isi: @Composable ColumnScope.() -> Unit, akhir: @Composable RowScope.() -> Unit = {}) {
-    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) {
-        Row(modifier = Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+fun KartuBaris(
+    inisial: String,
+    isi: @Composable ColumnScope.() -> Unit,
+    akhir: @Composable RowScope.() -> Unit = {},
+    ikon: ImageVector? = null
+) {
+    val baru = LokalDesainBaru.current
+    Surface(
+        shape = RoundedCornerShape(if (baru) 24.dp else 16.dp),
+        color = MaterialTheme.colorScheme.surface,
+        modifier = Modifier.fillMaxWidth(),
+        shadowElevation = if (baru) 2.dp else 0.dp
+    ) {
+        Row(modifier = Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(
-                modifier = Modifier.size(48.dp).background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(12.dp)),
+                modifier = Modifier
+                    .size(if (baru) 46.dp else 44.dp)
+                    .background(
+                        if (baru) HijauGelapBaru else MaterialTheme.colorScheme.primaryContainer,
+                        if (baru) androidx.compose.foundation.shape.CircleShape else RoundedCornerShape(14.dp)
+                    ),
                 contentAlignment = Alignment.Center
-            ) { Text(inisial, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onPrimaryContainer) }
-            Spacer(Modifier.width(12.dp))
+            ) {
+                if (ikon != null) {
+                    Icon(
+                        imageVector = ikon,
+                        contentDescription = null,
+                        tint = if (baru) Lime else MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                } else {
+                    Text(
+                        inisial,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = if (baru) Lime else MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                }
+            }
+            Spacer(Modifier.width(8.dp))
             Column(modifier = Modifier.weight(1f), content = isi)
             akhir()
         }
     }
 }
 
-/** Deretan chip filter yang bisa digeser. */
+/** Deretan chip filter yang dapat digeser. */
 @Composable
 fun ChipFilter(pilihan: List<Pair<String, String>>, terpilih: String, onPilih: (String) -> Unit, modifier: Modifier = Modifier) {
+    val baru = LokalDesainBaru.current
     Row(modifier = modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         pilihan.forEach { (nilai, label) ->
+            val aktif = nilai == terpilih
             FilterChip(
-                selected = nilai == terpilih,
+                selected = aktif,
                 onClick = { onPilih(nilai) },
                 label = { Text(label) },
                 shape = RoundedCornerShape(50),
+                border = null,
                 colors = FilterChipDefaults.filterChipColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    selectedContainerColor = MaterialTheme.colorScheme.primary,
-                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                    containerColor = if (baru) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.surfaceVariant,
+                    labelColor = MaterialTheme.colorScheme.onSurface,
+                    selectedContainerColor = if (baru) HijauGelapBaru else MaterialTheme.colorScheme.primary,
+                    selectedLabelColor = if (baru) Lime else MaterialTheme.colorScheme.onPrimary
                 )
             )
         }
@@ -49,6 +89,11 @@ fun ChipFilter(pilihan: List<Pair<String, String>>, terpilih: String, onPilih: (
 
 /** Tombol lebar di bagian bawah layar. */
 @Composable
-fun TombolBawah(teks: String, onClick: () -> Unit) {
-    Button(onClick = onClick, modifier = Modifier.fillMaxWidth().padding(16.dp).height(50.dp)) { Text(teks) }
+fun TombolBawah(teks: String, onClick: () -> Unit, marginHorizontal: Dp = 16.dp) {
+    Button(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = marginHorizontal, vertical = 8.dp).heightIn(min = 48.dp),
+        shape = RoundedCornerShape(16.dp),
+        colors = ButtonDefaults.buttonColors(containerColor = HijauGelapBaru, contentColor = Color.White)
+    ) { Text(teks) }
 }

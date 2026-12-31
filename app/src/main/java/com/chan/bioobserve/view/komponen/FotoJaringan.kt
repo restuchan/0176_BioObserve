@@ -10,21 +10,36 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import coil.compose.AsyncImage
+import com.chan.bioobserve.R
+import com.chan.bioobserve.ui.theme.LokalDesainBaru
 import com.chan.bioobserve.util.Konfigurasi
 import java.io.File
 
-/** Menampilkan foto dari server berdasarkan path dari API (Coil menyimpan cache otomatis). */
+/** Menampilkan foto dari URL API. Placeholder redesign memakai bidang hijau dan ikon foto. */
 @Composable
 fun FotoUrl(path: String?, modifier: Modifier = Modifier, contentScale: ContentScale = ContentScale.Crop) {
     val url = Konfigurasi.urlBerkas(path)
+    val baru = LokalDesainBaru.current
     if (url == null) {
         Box(
-            modifier = modifier.clip(MaterialTheme.shapes.medium).background(MaterialTheme.colorScheme.primaryContainer),
+            modifier = modifier
+                .clip(MaterialTheme.shapes.medium)
+                .background(if (baru) Color(0xFF80A08A) else MaterialTheme.colorScheme.primaryContainer),
             contentAlignment = Alignment.Center
         ) {
-            Icon(Icons.Default.Place, contentDescription = "Tidak ada foto", tint = MaterialTheme.colorScheme.primary)
+            if (baru) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_bioobserve_image),
+                    contentDescription = "Foto belum tersedia",
+                    tint = Color.White
+                )
+            } else {
+                Icon(Icons.Default.Place, contentDescription = "Tidak ada foto", tint = MaterialTheme.colorScheme.primary)
+            }
         }
     } else {
         AsyncImage(
@@ -36,7 +51,7 @@ fun FotoUrl(path: String?, modifier: Modifier = Modifier, contentScale: ContentS
     }
 }
 
-/** Menampilkan foto dari berkas lokal (salinan di penyimpanan aplikasi). */
+/** Menampilkan foto dari berkas lokal yang dipilih pengguna. */
 @Composable
 fun FotoBerkas(berkas: File, modifier: Modifier = Modifier, contentScale: ContentScale = ContentScale.Crop) {
     AsyncImage(
