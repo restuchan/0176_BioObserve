@@ -1,26 +1,16 @@
 package com.chan.bioobserve.view.controlNavigasi
 
-import androidx.compose.material3.NavigationBarItemDefaults
-import androidx.compose.ui.graphics.Color
-import androidx.navigation.NavBackStackEntry
-import androidx.navigation.NamedNavArgument
-import androidx.navigation.NavGraphBuilder
-import com.chan.bioobserve.ui.theme.HijauGelapBaru
-import com.chan.bioobserve.ui.theme.Lime
-import com.chan.bioobserve.ui.theme.TemaBaru
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Place
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,35 +18,51 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
+import androidx.navigation.NamedNavArgument
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.chan.bioobserve.R
 import com.chan.bioobserve.repositori.AplikasiBioObserve
+import com.chan.bioobserve.ui.theme.HijauGelapBaru
+import com.chan.bioobserve.ui.theme.Lime
+import com.chan.bioobserve.ui.theme.TemaBaru
 import com.chan.bioobserve.view.*
 import com.chan.bioobserve.view.route.Destinasi
 
-private data class MenuBawah(val rute: String, val label: String, val ikon: ImageVector)
+private data class MenuBawah(
+    val rute: String,
+    val label: String,
+    val ikon: ImageVector? = null,
+    val ikonRes: Int? = null
+)
 
 private val menuObserver = listOf(
-    MenuBawah(Destinasi.BERANDA, "Beranda", Icons.Default.Home),
-    MenuBawah(Destinasi.KATALOG, "Katalog", Icons.Default.Search),
-    MenuBawah(Destinasi.DAFTAR_OBSERVASI, "Observasi", Icons.Default.Edit),
-    MenuBawah(Destinasi.PETA, "Peta", Icons.Default.Place),
-    MenuBawah(Destinasi.PROFIL, "Profil", Icons.Default.Person)
+    MenuBawah(Destinasi.BERANDA, "Beranda", ikon = Icons.Default.Home),
+    MenuBawah(Destinasi.KATALOG, "Katalog", ikonRes = R.drawable.ic_bioobserve_book),
+    MenuBawah(Destinasi.DAFTAR_OBSERVASI, "Observasi", ikonRes = R.drawable.ic_bioobserve_binoculars),
+    MenuBawah(Destinasi.PETA, "Peta", ikonRes = R.drawable.ic_bioobserve_map_fold),
+    MenuBawah(Destinasi.PROFIL, "Profil", ikon = Icons.Default.Person)
 )
 
 private val menuAdmin = listOf(
-    MenuBawah(Destinasi.DASHBOARD, "Dashboard", Icons.Default.Home),
-    MenuBawah(Destinasi.KATALOG, "Katalog", Icons.Default.Search),
-    MenuBawah(Destinasi.ANTRIAN_VALIDASI, "Validasi", Icons.Default.Check),
-    MenuBawah(Destinasi.LAPORAN, "Laporan", Icons.Default.Info),
-    MenuBawah(Destinasi.PROFIL, "Profil", Icons.Default.Person)
+    MenuBawah(Destinasi.DASHBOARD, "Dashboard", ikon = Icons.Default.Home),
+    MenuBawah(Destinasi.KATALOG, "Katalog", ikonRes = R.drawable.ic_bioobserve_book),
+    MenuBawah(Destinasi.ANTRIAN_VALIDASI, "Validasi", ikonRes = R.drawable.ic_bioobserve_shield),
+    MenuBawah(Destinasi.LAPORAN, "Laporan", ikonRes = R.drawable.ic_bioobserve_chart),
+    MenuBawah(Destinasi.PROFIL, "Profil", ikon = Icons.Default.Person)
 )
 
 private fun berandaUntuk(peran: String?) = if (peran == "admin") Destinasi.DASHBOARD else Destinasi.BERANDA
@@ -101,32 +107,35 @@ fun PetaNavigasi(navController: NavHostController = rememberNavController()) {
     Scaffold(
         bottomBar = {
             if (peran != null && menu.any { it.rute == rute }) {
-                if (rute == Destinasi.PROFIL) {
-                NavigationBar {
-                        menu.forEach { m ->
-                            NavigationBarItem(
-                                selected = rute == m.rute,
-                                onClick = { keTab(m.rute) },
-                                icon = { Icon(m.ikon, contentDescription = m.label) },
-                                label = { Text(m.label) }
+                NavigationBar(
+                    modifier = Modifier
+                        .navigationBarsPadding()
+                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                        .clip(RoundedCornerShape(24.dp)),
+                    containerColor = HijauGelapBaru,
+                    tonalElevation = 0.dp,
+                    windowInsets = WindowInsets(0, 0, 0, 0)
+                ) {
+                    menu.forEach { m ->
+                        NavigationBarItem(
+                            selected = rute == m.rute,
+                            onClick = { keTab(m.rute) },
+                            icon = {
+                                if (m.ikonRes != null) {
+                                    Icon(painterResource(m.ikonRes), contentDescription = m.label)
+                                } else {
+                                    Icon(m.ikon ?: Icons.Default.Home, contentDescription = m.label)
+                                }
+                            },
+                            label = { Text(m.label) },
+                            colors = NavigationBarItemDefaults.colors(
+                                indicatorColor = Lime,
+                                selectedIconColor = HijauGelapBaru,
+                                selectedTextColor = Lime,
+                                unselectedIconColor = Color(0xFFC9D8CD),
+                                unselectedTextColor = Color(0xFFC9D8CD)
                             )
-                        }
-                    }
-                } else TemaBaru {
-                    NavigationBar(containerColor = Color.White) {
-                        menu.forEach { m ->
-                            NavigationBarItem(
-                                selected = rute == m.rute,
-                                onClick = { keTab(m.rute) },
-                                icon = { Icon(m.ikon, contentDescription = m.label) },
-                                label = { Text(m.label) },
-                                colors = NavigationBarItemDefaults.colors(
-                                    indicatorColor = Lime,
-                                    selectedIconColor = HijauGelapBaru,
-                                    selectedTextColor = HijauGelapBaru
-                                )
-                            )
-                        }
+                        )
                     }
                 }
             }
