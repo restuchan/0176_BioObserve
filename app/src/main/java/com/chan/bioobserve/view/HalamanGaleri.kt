@@ -34,18 +34,19 @@ fun HalamanGaleri(
     EfekPesan(state.pesan, snackbar) { viewModel.bersihkanPesan() }
 
     Scaffold(topBar = { BilahAtas("Galeri Foto", onKembali, subjudul = "Dokumentasi lapangan") }, snackbarHost = { SnackbarHost(snackbar) }) { padding ->
-        Column(modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 12.dp)) {
+        Column(modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp)) {
             KotakCari(
                 state.cari, viewModel::onCariChange, { viewModel.muat() },
                 modifier = Modifier.padding(vertical = 12.dp), placeholder = "Cari keterangan atau nama spesies"
             )
-            if (state.daftar.isEmpty() && !state.memuat) {
-                PesanKosong("Belum ada foto.")
-            } else {
-                LazyVerticalGrid(
+            when {
+                state.daftar.isEmpty() && state.memuat -> MemuatDaftar()
+                state.daftar.isEmpty() -> PesanKosong("Belum ada foto.")
+                else -> LazyVerticalGrid(
                     columns = GridCells.Fixed(2),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                     contentPadding = PaddingValues(bottom = 16.dp)
                 ) {
                     items(state.daftar, key = { it.id }) { f ->
@@ -54,9 +55,10 @@ fun HalamanGaleri(
                             Text(
                                 f.keterangan ?: f.namaLokal ?: "Foto",
                                 style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurface,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.padding(top = 4.dp)
+                                modifier = Modifier.padding(top = 6.dp)
                             )
                         }
                     }

@@ -31,15 +31,19 @@ fun HalamanPengguna(
     EfekPesan(state.pesan, snackbar) { viewModel.bersihkanPesan() }
 
     Scaffold(topBar = { BilahAtas("Pengguna", onKembali, subjudul = "Panel admin") }, snackbarHost = { SnackbarHost(snackbar) }) { padding ->
-        Column(modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 12.dp)) {
+        Column(modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp)) {
             KotakCari(state.cari, viewModel::onCariChange, { viewModel.muat() }, modifier = Modifier.padding(vertical = 12.dp), placeholder = "Cari nama atau email")
-            if (state.daftar.isEmpty() && !state.memuat) {
-                PesanKosong("Tidak ada pengguna.")
-            } else {
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 16.dp)) {
+            when {
+                state.daftar.isEmpty() && state.memuat -> MemuatDaftar()
+                state.daftar.isEmpty() -> PesanKosong("Tidak ada pengguna.")
+                else -> LazyColumn(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    contentPadding = PaddingValues(bottom = 16.dp)
+                ) {
                     items(state.daftar, key = { it.id }) { p ->
                         KartuBaris(p.nama.take(1).uppercase(), isi = {
-                            Text(if (p.id == state.idSaya) "${p.nama} (akun Anda)" else p.nama, style = MaterialTheme.typography.titleMedium)
+                            Text(if (p.id == state.idSaya) "${p.nama} (akun Anda)" else p.nama, style = MaterialTheme.typography.titleSmall)
                             Text(p.email, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Text("${p.jumlahObservasi ?: 0} observasi", style = MaterialTheme.typography.bodySmall)
                             if (p.id != state.idSaya) {

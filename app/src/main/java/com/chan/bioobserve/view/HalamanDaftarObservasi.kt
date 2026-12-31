@@ -43,7 +43,7 @@ fun HalamanDaftarObservasi(
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = { if (!adalahAdmin && !antrian) TombolBawah("+ Observasi", onTambah) }
     ) { padding ->
-        Column(modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 12.dp)) {
+        Column(modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp)) {
             KotakCari(
                 state.cari, viewModel::onCariChange, { viewModel.muat() },
                 modifier = Modifier.padding(top = 12.dp), placeholder = "Cari spesies, lokasi, atau catatan"
@@ -63,10 +63,14 @@ fun HalamanDaftarObservasi(
                     modifier = Modifier.padding(vertical = 10.dp)
                 )
             }
-            if (state.daftar.isEmpty() && !state.memuat) {
-                PesanKosong(if (antrian) "Tidak ada observasi yang menunggu validasi." else "Belum ada observasi.")
-            } else {
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 16.dp)) {
+            when {
+                state.daftar.isEmpty() && state.memuat -> MemuatDaftar()
+                state.daftar.isEmpty() -> PesanKosong(if (antrian) "Tidak ada observasi yang menunggu validasi." else "Belum ada observasi.")
+                else -> LazyColumn(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    contentPadding = PaddingValues(bottom = 16.dp)
+                ) {
                     items(state.daftar, key = { it.id }) { o ->
                         KartuObservasi(o, tampilPengamat = adalahAdmin, onClick = { onDetail(o.id) })
                     }

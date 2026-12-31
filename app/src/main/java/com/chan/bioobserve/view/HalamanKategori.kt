@@ -38,24 +38,28 @@ fun HalamanKategori(
 
     Scaffold(
         topBar = { BilahAtas("Kategori", onKembali, subjudul = "Klasifikasi spesies") },
-        snackbarHost = { SnackbarHost(snackbar) },
-        bottomBar = {
-            TombolBawah("+ Tambah") {
-                diedit = null
-                viewModel.bersihkanGalat()
-                dialogForm = true
-            }
-        }
+        snackbarHost = { SnackbarHost(snackbar) }
     ) { padding ->
-        Column(modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 12.dp)) {
+        Column(modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp)) {
             KotakCari(state.cari, viewModel::onCariChange, { viewModel.muat() }, modifier = Modifier.padding(vertical = 12.dp), placeholder = "Cari kategori")
-            if (state.daftar.isEmpty() && !state.memuat) {
-                PesanKosong("Belum ada kategori.")
-            } else {
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 16.dp)) {
+            when {
+                state.daftar.isEmpty() && state.memuat -> MemuatDaftar(Modifier.weight(1f))
+                state.daftar.isEmpty() -> Column(modifier = Modifier.weight(1f)) {
+                    PesanKosong("Belum ada kategori.", Modifier.weight(1f))
+                    TombolBawah("+ Tambah", onClick = {
+                        diedit = null
+                        viewModel.bersihkanGalat()
+                        dialogForm = true
+                    }, marginHorizontal = 0.dp)
+                }
+                else -> LazyColumn(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    contentPadding = PaddingValues(bottom = 16.dp)
+                ) {
                     items(state.daftar, key = { it.id }) { k ->
                         KartuBaris(k.namaKategori.take(1).uppercase(), isi = {
-                            Text(k.namaKategori, style = MaterialTheme.typography.titleMedium)
+                            Text(k.namaKategori, style = MaterialTheme.typography.titleSmall)
                             Text("${k.jumlahSpesies ?: 0} spesies", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                             if (!k.deskripsi.isNullOrBlank()) Text(k.deskripsi, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
                         }, akhir = {
@@ -66,6 +70,13 @@ fun HalamanKategori(
                             }) { Icon(Icons.Default.Edit, contentDescription = "Ubah") }
                             IconButton(onClick = { dihapus = k }) { Icon(Icons.Default.Delete, contentDescription = "Hapus") }
                         })
+                    }
+                    item {
+                        TombolBawah("+ Tambah", onClick = {
+                            diedit = null
+                            viewModel.bersihkanGalat()
+                            dialogForm = true
+                        }, marginHorizontal = 0.dp)
                     }
                 }
             }

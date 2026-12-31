@@ -38,18 +38,24 @@ fun HalamanDaftarLokasi(
 
     Scaffold(
         topBar = { BilahAtas("Daftar Lokasi", onKembali, subjudul = "Titik penemuan") },
-        snackbarHost = { SnackbarHost(snackbar) },
-        bottomBar = { TombolBawah("+ Tambah", onTambah) }
+        snackbarHost = { SnackbarHost(snackbar) }
     ) { padding ->
-        Column(modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 12.dp)) {
+        Column(modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp)) {
             KotakCari(state.cari, viewModel::onCariChange, { viewModel.muat() }, modifier = Modifier.padding(vertical = 12.dp), placeholder = "Cari nama lokasi atau habitat")
-            if (state.daftar.isEmpty() && !state.memuat) {
-                PesanKosong("Belum ada lokasi.")
-            } else {
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(bottom = 16.dp)) {
+            when {
+                state.daftar.isEmpty() && state.memuat -> MemuatDaftar(Modifier.weight(1f))
+                state.daftar.isEmpty() -> Column(modifier = Modifier.weight(1f)) {
+                    PesanKosong("Belum ada lokasi.", Modifier.weight(1f))
+                    TombolBawah("+ Tambah", onTambah, marginHorizontal = 0.dp)
+                }
+                else -> LazyColumn(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    contentPadding = PaddingValues(bottom = 16.dp)
+                ) {
                     items(state.daftar, key = { it.id }) { l ->
-                        KartuBaris("📍", isi = {
-                            Text(l.namaLokasi, style = MaterialTheme.typography.titleMedium)
+                        KartuBaris("", isi = {
+                            Text(l.namaLokasi, style = MaterialTheme.typography.titleSmall)
                             Text("%.5f, %.5f".format(l.latitude, l.longitude), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             if (!l.tipeHabitat.isNullOrBlank()) Text(l.tipeHabitat, style = MaterialTheme.typography.bodySmall)
                         }, akhir = {
@@ -57,9 +63,10 @@ fun HalamanDaftarLokasi(
                                 IconButton(onClick = { onUbah(l.id) }) { Icon(Icons.Default.Edit, contentDescription = "Ubah") }
                                 IconButton(onClick = { dihapus = l }) { Icon(Icons.Default.Delete, contentDescription = "Hapus") }
                             }
-                        })
+                        }, ikon = Icons.Default.Place)
                     }
                     item { TombolMuatLagi(state.halaman < state.totalHalaman, state.memuat) { viewModel.muatLagi() } }
+                    item { TombolBawah("+ Tambah", onTambah, marginHorizontal = 0.dp) }
                 }
             }
         }
