@@ -5,73 +5,86 @@ Aplikasi Android untuk mencatat, mendokumentasikan, dan memantau keanekaragaman 
 - **Nama:** Restu Chandra Fitrianto
 - **NIM:** 20240140176 (Kelas D)
 - **Mata kuliah:** Pengembangan Aplikasi Mobile 2026
-- **Repository API:** 0176_API_BioObserve
+- **Repository API:** [0176_API_BioObserve](https://github.com/restuchan/0176_API_BioObserve)
 
 ## 1. Teknologi
-Kotlin, Jetpack Compose (Material 3), Navigation Compose, MVVM (ViewModel + StateFlow), Retrofit + OkHttp + Gson,
-DataStore (token sesi), Coil (gambar), osmdroid (peta OpenStreetMap). Basis data MySQL berada di server (repo API).
+- Kotlin dan Jetpack Compose (Material 3)
+- Navigation Compose
+- MVVM (ViewModel + StateFlow)
+- Retrofit, OkHttp, dan Gson (REST API, JSON)
+- DataStore (token sesi)
+- Coil (gambar) dan osmdroid (peta OpenStreetMap)
+- MySQL di sisi server (lihat repository API)
 
 ## 2. Status Fitur
 | No | Fitur | Status |
 |----|-------|--------|
-| 1 | Setup proyek, struktur package MVVM, navigasi | Selesai |
-| 2 | Autentikasi: login, register, JWT, refresh token otomatis, logout | Selesai |
-| 3 | Otorisasi berbasis peran (menu Admin dan Observer berbeda) | Selesai |
+| 1 | Struktur MVVM dan navigasi | Selesai |
+| 2 | Login, register, JWT, refresh token otomatis, logout | Selesai |
+| 3 | Otorisasi berbasis peran (Admin dan Observer) | Selesai |
 | 4 | Katalog spesies (CRUDS + foto referensi) | Selesai |
 | 5 | Kategori/klasifikasi (CRUDS) | Selesai |
-| 6 | Lokasi penemuan (CRUDS, peta dan GPS) | Selesai |
+| 6 | Lokasi penemuan (CRUDS, peta, GPS) | Selesai |
 | 7 | Observasi lapangan (CRUDS) | Selesai |
 | 8 | Foto observasi (kamera/galeri, salinan lokal, CRUDS) | Selesai |
 | 9 | Validasi observasi oleh Admin | Selesai |
 | 10 | Peta sebaran spesies | Selesai |
-| 11 | Laporan keanekaragaman hayati (+ grafik batang sederhana) | Selesai |
+| 11 | Laporan keanekaragaman hayati dan grafik | Selesai |
 | 12 | Kelola pengguna dan profil | Selesai |
+| 13 | Temuan terbaru di beranda Observer | Selesai |
 
-## 3. Struktur Proyek
+## 3. Cara Menjalankan
+1. Jalankan backend dari repository API (MySQL aktif, SQL sudah diimport, lalu `npm start`).
+2. Buka proyek ini di Android Studio dan tunggu Gradle sync selesai.
+3. Emulator memakai `http://10.0.2.2:3000/`. Untuk HP fisik, ganti `BASE_URL` di `util/Konfigurasi.kt` dengan IP laptop.
+4. Klik **Run**.
+
+## 4. Struktur Proyek
 ```
 app/src/main/java/com/chan/bioobserve/
-  modeldata/     data class API (Pengguna, Spesies, Observasi, Laporan, dst.)
-  repositori/    ApiService (Retrofit), PenyimpanTokenSesi (DataStore), PembaruToken, repositori per fitur
+  modeldata/     data class API
+  repositori/    ApiService, penyimpanan token, repositori tiap fitur
   viewmodel/     ViewModel tiap layar dan PenyediaViewModel
-  ui/theme/      Color, Type, Theme (tema hijau alam, terang dan gelap)
-  util/          Validators, Konfigurasi, BerkasLokal, LokasiPerangkat, Format
-  view/          Halaman* (layar)
+  ui/theme/      warna, tipografi, bentuk, tema
+  util/          validator, konfigurasi, berkas lokal, lokasi, format
+  view/          layar (Halaman*)
     controlNavigasi/  PetaNavigasi
     route/            Destinasi
-    komponen/         komponen reusable (FormField, KotakCari, KartuSpesies, KartuObservasi, UbinAksi, HeaderGradien, PetaOsm, PemilihFotoDialog, dst.)
+    komponen/         komponen UI reusable
 ```
 
-## 4. Desain Antarmuka
-- **Tema:** hijau alam berbasis Material 3 (`ui/theme`), mendukung mode terang dan gelap. Warna dinamis dimatikan agar identitas warna aplikasi konsisten.
-- **Tipografi dan bentuk:** hierarki judul tegas (`headline`, `title`, `body`) dan sudut membulat seragam.
-- **Warna bermakna:** status validasi (menunggu oranye, valid hijau, ditolak merah) dan status konservasi IUCN (LC hijau hingga CR merah dan EX gelap).
-- **Komponen reusable** (`view/komponen`): `HeaderGradien`, `KartuBagian`, `UbinAksi`, `KartuAngka` berikon, `KartuSpesies`, `KartuObservasi`, `LencanaStatus`, `LencanaKonservasi`, `LabelKecil`, `FormField` dengan ikon, `KotakCari` berbentuk kapsul, serta tampilan data kosong berikon.
-- **Halaman:** splash dan login/register berlatar gradien dengan logo; beranda dan dashboard memakai header sambutan, kartu ringkasan, dan menu cepat; form dikelompokkan dalam kartu; daftar memakai kartu dengan garis status; galeri berupa kisi foto dengan keterangan; profil berfoto bulat.
+## 5. Desain Antarmuka
+- Tema Material 3 bernuansa hijau (hijau tua, lime, krem), dengan mode terang dan gelap.
+- Navigasi bawah yang menyesuaikan peran pengguna.
+- Komponen reusable untuk kartu, bilah atas, pencarian, filter, form, dan status.
+- Warna status validasi dan status konservasi.
 
-## 5. Progress Mingguan (Weekly Progress)
+## 6. Progress Mingguan (Weekly Progress)
+Disusun berdasarkan riwayat git commit.
 
-### Minggu 1
-- **Inisialisasi Proyek** (`7f3784a`, `c69acf2`): Initial commit repository dan penambahan dependency Navigation Compose serta ViewModel Compose.
-- **Komponen dan Validasi Form** (`0764fb6`, `063256c`): Pembuatan `Validators` (email, password minimal 8 karakter, konfirmasi password) dan komponen `FormField` reusable dengan tampilan pesan error.
-- **Layar Login** (`52545b0`, `7547bc7`): `LoginViewModel` dengan UI state (StateFlow) dan `LoginScreen` berbasis Jetpack Compose.
-- **Layar Registrasi** (`c6ff760`, `0452d3e`): `RegisterViewModel` dengan UI state dan `RegisterScreen` lengkap dengan validasi per kolom.
-- **Layar Pendukung** (`0168c24`, `f70013e`): `SplashScreen` dan `HomeScreen` sebagai placeholder.
-- **Kerangka Navigasi** (`a16793c`, `fb227b0`): Daftar rute dan `AppNavHost` (Navigation Compose) yang menghubungkan Splash, Login, Registrasi, dan Beranda.
+### Minggu 1 (6 Desember 2026)
+- **Inisialisasi** (`7f3784a`, `c69acf2`, `3507536`): initial commit, dependency Navigation Compose dan ViewModel, README awal.
+- **Form autentikasi** (`0764fb6`, `063256c`): `Validators` dan komponen `FormField`.
+- **Login dan register** (`52545b0`, `7547bc7`, `c6ff760`, `0452d3e`): ViewModel dan layar.
+- **Navigasi awal** (`0168c24`, `f70013e`, `a16793c`, `fb227b0`): splash, home sementara, rute, dan `AppNavHost`.
 
-### Minggu 2
-- **Penyusunan Ulang Struktur Package** (`hash`, `hash`, `hash`, `hash`): Struktur `view`, `view.route`, `view.controlNavigasi`, dan `view.komponen`; penamaan `Halaman*`, `Destinasi`, dan `PetaNavigasi`.
-- **Konfigurasi dan Model Data** (`hash`, `hash`, `hash`, `hash`, `hash`, `hash`): Dependency Retrofit, DataStore, Coil, osmdroid; manifest dan FileProvider; model data API.
-- **Utilitas** (`hash`, `hash`, `hash`, `hash`): Konfigurasi alamat server, format, pembungkus multipart, penyimpanan berkas lokal (salin dan kompres foto), dan pengambil lokasi GPS.
-- **Lapisan Repositori** (`hash`, `hash`, `hash`, `hash`, `hash`, `hash`, `hash`, `hash`): Hasil panggilan API, `ApiService` Retrofit, penyimpan sesi DataStore, refresh token otomatis, serta repositori tiap fitur.
-- **ViewModel** (`hash`, `hash`, `hash`, `hash`, `hash`, `hash`): ViewModel dengan pabrik `PenyediaViewModel` untuk seluruh layar.
-- **Komponen UI** (`hash`, `hash`): Komponen reusable termasuk pemilih foto kamera/galeri dan peta OpenStreetMap.
-- **Layar dan Navigasi** (`hash`, `hash`, `hash`, `hash`, `hash`, `hash`, `hash`, `hash`): Login dan register terhubung API, katalog dan form spesies, kategori, lokasi, observasi dan foto, galeri, peta, laporan, pengguna, profil, serta navigasi berbasis peran.
+### Minggu 2 (20 Desember 2026)
+- **Refactor struktur** (`fd1b1ed`, `32f2ea7`, `b543659`, `8724a6a`): package `view`, penamaan `Halaman*`, `Destinasi`, dan `PetaNavigasi`.
 
-### Minggu 3
-- **Tema Aplikasi** (`hash`, `hash`): Palet hijau alam terang dan gelap, tipografi, bentuk, serta penonaktifan warna dinamis.
-- **Komponen UI** (`hash`, `hash`, `hash`, `hash`): Bilah atas, kolom isian berikon, kotak cari kapsul, label status validasi dan konservasi, kartu angka berikon, header gradien, kartu bagian, ubin aksi, kartu spesies, dan kartu observasi.
-- **Halaman Awal** (`hash`, `hash`): Splash, login, register, beranda Observer, dan dashboard Admin dengan desain baru.
-- **Spesies dan Form** (`hash`, `hash`): Katalog dan detail spesies, serta form spesies, lokasi, dan observasi yang dikelompokkan dalam kartu.
-- **Kategori, Lokasi, Observasi** (`hash`, `hash`): Daftar kategori dan lokasi berikon, daftar dan detail observasi dengan garis status.
-- **Galeri, Peta, Laporan, Pengguna, Profil** (`hash`, `hash`): Kisi foto, kartu informasi pada peta, laporan berkartu dengan grafik batang, kartu pengguna, dan profil berfoto bulat.
-- **Dokumentasi** (`hash`): Pembaruan README bagian desain antarmuka dan progress.
+### Minggu 3 (26 Desember 2026)
+- **Konfigurasi** (`6d9e8ea`, `fc982c1`, `7a2e36d`): dependency Retrofit, DataStore, Coil, osmdroid, izin, dan FileProvider.
+- **Model data** (`7fcef53`, `798d2e8`, `0dd2e43`, `26613ea`, `60cc9f0`, `6a60c27`, `e195a3f`, `236e30d`).
+- **Utilitas** (`17cb41e`, `81070cc`, `44bc85a`): konfigurasi server, berkas lokal, multipart, GPS, dan validator.
+- **API dan repositori** (`9814676`, `fddfa13`, `90b9bd0`, `0074a4e`, `f2901dc`, `765470a`, `93fb8d2`, `35ba9a2`, `05d5bd9`): ApiService, token sesi, refresh token, dan repositori.
+- **ViewModel** (`87c8498`, `3610b08`, `41192a5`, `4b7be0b`, `df9d456`, `5a3894a`).
+- **Komponen UI** (`d08ae3a`, `42a2c8d`, `dcfb619`).
+- **Layar dan navigasi** (`687e8f5`, `d460d91`, `07bd782`, `2894e01`, `7c93a09`, `de27d98`, `e0d13c0`, `0b28bed`, `cf4eeff`, `fe166f7`): seluruh halaman fitur dan navigasi berbasis peran.
+- **Dokumentasi** (`30b3af7`).
+
+### Minggu 4 (30 - 31 Desember 2026)
+- **Tema dan komponen** (`4f423fc`, `8506bcf`, `bb84e54`, `692b581`, `85853f8`, `b709bd4`).
+- **Penyempurnaan halaman** (`ac3aa55`, `243fc74`, `29be0f4`, `7c22971`, `d07182c`, `61291e1`, `b8700f8`, `26ff918`, `4e37b03`).
+- **Validasi input** (`da30ef5`): nama registrasi tanpa angka dan dibatasi panjangnya.
+- **Redesign UI** (`d46f71b`, `085b78c`, `6843b5d`, `14f7aa7`, `3e9795c`, `e5aba63`, `cc8ab75`, `167a05f`, `1581feb`, `fb9add9`, `89cfee4`, `8f4fa29`).
+- **Temuan terbaru** (`693c9d6`): daftar observasi terbaru di beranda.
+- **Design system** (`f6361f4`, `2de3fec`, `5282bf0`, `cf461de`, `dad975a`): ikon, komponen bersama, navigasi bawah, dashboard, dan halaman pengelolaan.
